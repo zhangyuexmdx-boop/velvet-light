@@ -1,0 +1,20 @@
+[package]
+name = "velt-app"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "velt"
+path = "src/main.rs"
+
+[dependencies]
+velt-core = { workspace = true }
+velt-state = { workspace = true }
+velt-ai = { workspace = true }
+velt-win32 = { workspace = true }
+velt-ui = { workspace = true }
+windows = { workspace = true, features = [
+    "Win32_Foundation",
+    "Win32_UI_WindowsAndMessaging",
+] }

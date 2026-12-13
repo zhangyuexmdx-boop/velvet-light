@@ -1,0 +1,8 @@
+[package]
+name = "velt-state"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+velt-core = { workspace = true }

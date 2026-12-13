@@ -1,0 +1,34 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/velt-core",
+    "crates/velt-state",
+    "crates/velt-ai",
+    "crates/velt-win32",
+    "crates/velt-ui",
+    "crates/velt-app",
+]
+
+[workspace.package]
+version = "1.0.0"
+edition = "2024"
+license = "MIT"
+
+[workspace.dependencies]
+windows = "0.62"
+windows-core = "0.62"
+windows-numerics = "0.3"
+taffy = { version = "0.7", default-features = false, features = ["std", "flexbox"] }
+
+velt-core = { path = "crates/velt-core" }
+velt-state = { path = "crates/velt-state" }
+velt-ai = { path = "crates/velt-ai" }
+velt-win32 = { path = "crates/velt-win32" }
+velt-ui = { path = "crates/velt-ui" }
+
+[profile.release]
+opt-level = "z"
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = "symbols"
