@@ -852,6 +852,13 @@ pub fn show_tray_notification(hwnd: HWND, message: &str) {
     }
 }
 
+pub fn hide_window(hwnd: HWND) {
+    // SAFETY: hwnd is a live main window on the UI thread.
+    unsafe {
+        let _ = ShowWindow(hwnd, SW_HIDE);
+    }
+}
+
 pub fn hide_to_tray(hwnd: HWND) {
     // If the shell has no icon, minimize to a normal taskbar button
     // instead of leaving a live application with no way to restore it.

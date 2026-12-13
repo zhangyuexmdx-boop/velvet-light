@@ -255,27 +255,9 @@ fn draw_grip_dots(painter: &Painter, x: f32, cy: f32, color: &D2D1_COLOR_F) {
     }
 }
 
-fn draw_clean_sparkle(painter: &Painter, cx: f32, cy: f32, color: &D2D1_COLOR_F) {
-    // 4-point sparkle star (diamond contour + axis rays) plus a small companion glint.
-    let r = 4.6;
-    let m = 1.45;
-    let pts = [
-        (cx, cy - r),
-        (cx + m, cy - m),
-        (cx + r, cy),
-        (cx + m, cy + m),
-        (cx, cy + r),
-        (cx - m, cy + m),
-        (cx - r, cy),
-        (cx - m, cy - m),
-    ];
-    for i in 0..pts.len() {
-        let (x0, y0) = pts[i];
-        let (x1, y1) = pts[(i + 1) % pts.len()];
-        painter.draw_line(x0, y0, x1, y1, 1.15, color);
-    }
-    painter.fill_circle(cx, cy, 1.25, color);
-    painter.fill_circle(cx + 3.8, cy - 3.6, 0.9, color);
+fn draw_close_mark(painter: &Painter, cx: f32, cy: f32, color: &D2D1_COLOR_F) {
+    painter.draw_line(cx - 3.4, cy - 3.4, cx + 3.4, cy + 3.4, 1.6, color);
+    painter.draw_line(cx + 3.4, cy - 3.4, cx - 3.4, cy + 3.4, 1.6, color);
 }
 
 /// Renders any of the 4 floating widget styles into `rect` without heap allocation.
@@ -292,7 +274,7 @@ pub fn draw_floating_pill_widget(
     disp_mem: f32,
     text_buf: &mut String,
     hover: Option<(f32, f32)>,
-    clean_btn_out: Option<&mut Option<Rect>>,
+    quick_btn_out: Option<&mut Option<Rect>>,
 ) {
     let t = resolve_pill_theme(base_theme, cfg.surface);
     let cpu = disp_cpu.round().clamp(0.0, 100.0) as u8;
@@ -542,13 +524,13 @@ pub fn draw_floating_pill_widget(
                 );
             }
             let btn_r = Rect::new(ox + w - 28.0, oy + (h - 22.0) * 0.5, 22.0, 22.0);
-            if let Some(slot) = clean_btn_out {
+            if let Some(slot) = quick_btn_out {
                 *slot = Some(btn_r);
             }
             let btn_hover = hover.is_some_and(|(hx, hy)| btn_r.contains(hx, hy));
             painter.fill_rounded_rect(btn_r, 11.0, &if btn_hover { t.accent } else { t.subtle });
             painter.stroke_rounded_rect(btn_r, 11.0, 1.0, &t.border);
-            draw_clean_sparkle(
+            draw_close_mark(
                 painter,
                 btn_r.x + btn_r.w * 0.5,
                 btn_r.y + btn_r.h * 0.5,
@@ -579,7 +561,7 @@ pub fn draw_floating_pill_widget(
                 );
             }
             let btn_r = Rect::new(ox + w - 76.0, oy + 8.0, 66.0, 22.0);
-            if let Some(slot) = clean_btn_out {
+            if let Some(slot) = quick_btn_out {
                 *slot = Some(btn_r);
             }
             let btn_hover = hover.is_some_and(|(hx, hy)| btn_r.contains(hx, hy));
@@ -588,7 +570,7 @@ pub fn draw_floating_pill_widget(
                 painter.stroke_rounded_rect(btn_r, 6.0, 1.0, &t.border_strong);
             }
             painter.draw_text(
-                "✦ 清理内存",
+                "✕ 关闭",
                 btn_r,
                 FontStyle::Small,
                 TextAlign::Center,
@@ -879,13 +861,13 @@ pub fn draw_floating_pill_widget(
                 &t.text_3,
             );
             let btn_r = Rect::new(ox + w - 26.0, oy + 8.0, 18.0, 18.0);
-            if let Some(slot) = clean_btn_out {
+            if let Some(slot) = quick_btn_out {
                 *slot = Some(btn_r);
             }
             let btn_hover = hover.is_some_and(|(hx, hy)| btn_r.contains(hx, hy));
             painter.fill_rounded_rect(btn_r, 5.0, &if btn_hover { t.accent } else { t.subtle });
             painter.stroke_rounded_rect(btn_r, 5.0, 1.0, &t.border);
-            draw_clean_sparkle(
+            draw_close_mark(
                 painter,
                 btn_r.x + btn_r.w * 0.5,
                 btn_r.y + btn_r.h * 0.5,
@@ -985,7 +967,7 @@ pub struct FloatingPillView {
     pub width: f32,
     pub height: f32,
     pub hover: Option<(f32, f32)>,
-    clean_btn_rect: Option<Rect>,
+    quick_btn_rect: Option<Rect>,
     anim_cpu: f32,
     anim_mem: f32,
     anim_init: bool,
@@ -1002,7 +984,7 @@ impl FloatingPillView {
             width: 296.0,
             height: PILL_COMPACT_H,
             hover: None,
-            clean_btn_rect: None,
+            quick_btn_rect: None,
             anim_cpu: 0.0,
             anim_mem: 0.0,
             anim_init: false,
@@ -1033,8 +1015,8 @@ impl FloatingPillView {
         self.painter.discard_resources();
     }
 
-    pub fn hit_test_clean_btn(&self, lx: f32, ly: f32) -> bool {
-        self.clean_btn_rect.is_some_and(|r| r.contains(lx, ly))
+    pub fn hit_test_quick_btn(&self, lx: f32, ly: f32) -> bool {
+        self.quick_btn_rect.is_some_and(|r| r.contains(lx, ly))
     }
 
     fn smooth_metrics(&mut self, current_cpu: Option<f32>, mem_pct: f32) -> (f32, f32, u8, u8) {
@@ -1077,7 +1059,7 @@ impl FloatingPillView {
         let (w, h) = self.painter.viewport_dip();
         self.width = w;
         self.height = h;
-        self.clean_btn_rect = None;
+        self.quick_btn_rect = None;
 
         if w + 0.5 < ideal.0 || h + 0.5 < ideal.1 {
             self.paint_constrained(
@@ -1103,7 +1085,7 @@ impl FloatingPillView {
             disp_mem,
             &mut self.text_buf,
             self.hover,
-            Some(&mut self.clean_btn_rect),
+            Some(&mut self.quick_btn_rect),
         );
         self.painter.end_layered(opacity_pct);
     }

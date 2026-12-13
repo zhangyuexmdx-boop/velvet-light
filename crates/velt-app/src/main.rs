@@ -41,7 +41,7 @@ use velt_win32::{
     WindowBounds, WindowConfig, WindowHandler, acquire_single_instance_checked,
     activate_existing_instance, close_and_wait_takeover, close_window,
     copy_to_clipboard_if_current, create_pill_window, end_window_spy_instance_at_cursor,
-    force_close_window, get_window_bounds, init_dpi_awareness, invalidate,
+    force_close_window, get_window_bounds, hide_window, init_dpi_awareness, invalidate,
     is_foreground_fullscreen, is_shift_down, is_window_maximized, open_file_location,
     pick_open_json_dialog, pick_save_csv_dialog, pick_save_json_dialog, pick_startup_file_dialog,
     post_deferred_init, post_icon_ready, post_snapshot_ready, read_from_clipboard_checked,
@@ -452,14 +452,16 @@ impl PillHandler for AppPillHandler {
     }
 
     fn on_pill_quick_action(&mut self, lx: f32, ly: f32) -> bool {
-        let has_clean_btn = matches!(self.shared.borrow().settings.floating_pill_style, 0 | 1 | 3);
-        if has_clean_btn
+        let has_quick_btn = matches!(self.shared.borrow().settings.floating_pill_style, 0 | 1 | 3);
+        if has_quick_btn
             && self
                 .view
                 .as_ref()
-                .is_some_and(|v| v.hit_test_clean_btn(lx, ly))
+                .is_some_and(|v| v.hit_test_quick_btn(lx, ly))
         {
-            spawn_pill_clean(&self.shared, "浮窗");
+            if let Some(main) = self.shared.borrow().main_hwnd {
+                force_close_window(main);
+            }
             return true;
         }
         false
@@ -4128,7 +4130,15 @@ impl WindowHandler for VeltApp {
         }
     }
 
-    fn on_close_requested(&mut self, _hwnd: HWND) -> bool {
+    fn on_close_requested(&mut self, hwnd: HWND) -> bool {
+        let (pill_enabled, pill_hwnd) = {
+            let st = self.pill_shared.borrow();
+            (st.settings.floating_pill_enabled, st.pill_hwnd)
+        };
+        if pill_enabled && pill_hwnd.is_some() {
+            hide_window(hwnd);
+            return false;
+        }
         true
     }
 
