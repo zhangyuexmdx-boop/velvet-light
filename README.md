@@ -12,9 +12,13 @@
 
 ## Screenshots
 
-| Processes | Settings · memory cleanup |
-| :---: | :---: |
-| ![Processes](docs/showcase/processes.png) | ![Settings](docs/showcase/settings-memory.png) |
+<p align="center">
+  <img src="docs/showcase/performance.png" width="49%" alt="Performance telemetry" />
+  <img src="docs/showcase/models.png" width="49%" alt="Local AI model management" />
+</p>
+<p align="center">
+  <img src="docs/showcase/settings-memory.png" width="64%" alt="Settings and memory cleanup" />
+</p>
 
 ## Overview
 
@@ -72,6 +76,22 @@ cargo fmt --all --check
 ```
 
 The release binary is written to `target/release/velt.exe`.
+
+## Measured performance
+
+Same machine and session, three alternating rounds with the window open and idle. File cache was
+warm; the native Task Manager was measured by temporarily removing the IFEO redirect and restoring
+it immediately afterwards. Values are medians.
+
+| Metric | Windows Task Manager | Velvet Light 1.0.0 | Difference |
+| :--- | ---: | ---: | ---: |
+| Executable size | 5.23 MB | 1.21 MB | 77% smaller |
+| Launch to visible window | 711 ms | 66 ms | 10.8× faster |
+| Idle working set (6 s) | 153.4 MB | 81.1 MB | 47% lower |
+| Idle private memory (6 s) | 137.2 MB | 103.9 MB | 24% lower |
+| Idle CPU, 6 s mean on 36 logical cores | 0.08% | 0.02% | 75% lower |
+
+These numbers describe the measured idle state on this machine, not a cold-boot benchmark.
 
 ## Scope
 
