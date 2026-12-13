@@ -17,7 +17,8 @@
   <img src="docs/showcase/models.png" width="49%" alt="Local AI model management" />
 </p>
 <p align="center">
-  <img src="docs/showcase/settings-memory.png" width="64%" alt="Settings and memory cleanup" />
+  <img src="docs/showcase/settings-memory.png" width="49%" alt="Settings and memory cleanup" />
+  <img src="docs/showcase/settings-monitor.png" width="49%" alt="Monitoring and automation settings" />
 </p>
 
 ## Overview
