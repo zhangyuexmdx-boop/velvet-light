@@ -1393,46 +1393,6 @@ impl VeltUi {
             if ry + self.row_height() < list_y || ry > r.y + r.h {
                 continue;
             }
-            if item.category_header.is_some() || item.is_group_child {
-                continue;
-            }
-            if let Some(header) = item.category_header {
-                let rr = Rect::new(r.x + 24.0, ry, r.w - 48.0, self.row_height());
-                let hovered = !self.any_overlay_open()
-                    && !self.col_menu_open
-                    && rr.contains(self.hover_pos.0, self.hover_pos.1);
-                self.push_hit(rr, UiAction::ToggleCategory(header.category));
-                if hovered {
-                    self.painter.fill_rounded_rect(rr, 8.0, &t.hover);
-                }
-                widgets::draw_chevron(
-                    &self.painter,
-                    Rect::new(rr.x + 10.0, rr.y, 18.0, rr.h),
-                    !header.collapsed,
-                    if hovered { t.text_1 } else { t.text_2 },
-                );
-                let label = format_text(
-                    &mut self.fmt_buf,
-                    format_args!("{} ({})", header.category.label(), header.count),
-                );
-                self.painter.draw_text(
-                    label,
-                    Rect::new(rr.x + 28.0, rr.y, (rr.w - 40.0).max(60.0), rr.h),
-                    FontStyle::BodyMedium,
-                    TextAlign::Left,
-                    &t.text_2,
-                );
-                let line_y = (rr.y + rr.h).round() - 0.5;
-                self.painter.draw_line(
-                    rr.x + 10.0,
-                    line_y,
-                    rr.x + rr.w - 10.0,
-                    line_y,
-                    1.0,
-                    &t.border,
-                );
-                continue;
-            }
             let row = &item.row;
             let rr = Rect::new(r.x + 24.0, ry, r.w - 48.0, self.row_height());
             let identity = item.focus_key(state.mode);

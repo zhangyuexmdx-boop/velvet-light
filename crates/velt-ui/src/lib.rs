@@ -65,7 +65,7 @@ impl ActiveTab {
             Self::Processes => "进程",
             Self::Performance => "性能",
             Self::Models => "模型",
-            Self::Startup => "启动应用",
+            Self::Startup => "开机启动",
             Self::Settings => "设置",
         }
     }
@@ -1016,7 +1016,7 @@ fn switch_anim_key(action: &UiAction) -> u64 {
     hasher.finish()
 }
 
-pub(crate) const SIDEBAR_W: f32 = 208.0;
+pub(crate) const SIDEBAR_W: f32 = 184.0;
 pub(crate) const HEADER_H: f32 = 48.0;
 pub(crate) const PAGE_HEADER_H: f32 = 62.0;
 pub(crate) const KPI_H: f32 = 80.0;
@@ -1611,6 +1611,7 @@ impl VeltUi {
             state.search_query.clone(),
         );
         let mut next_items = state.visible_process_items();
+        next_items.retain(|item| item.category_header.is_none() && !item.is_group_child);
         if same_view_params && now_hover_paused && !self.cached_proc_items.is_empty() {
             velt_state::stabilize_process_list_order(&self.cached_proc_items, &mut next_items);
         }
@@ -4016,7 +4017,7 @@ impl VeltUi {
         }
         self.painter.draw_text(
             "Velvet Light",
-            Rect::new(r.x + 42.0, r.y + 9.0, 154.0, 26.0),
+            Rect::new(r.x + 40.0, r.y + 9.0, r.w - 48.0, 26.0),
             FontStyle::Brand,
             TextAlign::Left,
             &t.text_1,
@@ -4045,7 +4046,7 @@ impl VeltUi {
                 None,
             ),
             (ActiveTab::Models, SidebarIcon::Models, "模型", model_count),
-            (ActiveTab::Startup, SidebarIcon::Startup, "启动应用", None),
+            (ActiveTab::Startup, SidebarIcon::Startup, "开机启动", None),
         ];
 
         let nav = shell_layout::SidebarNav::new(r.h);
@@ -7135,7 +7136,7 @@ mod tests {
             ui.paint(hwnd, &state);
 
             let total_items = ui.cached_proc_items.len();
-            assert_eq!(total_items, 83);
+            assert_eq!(total_items, 80);
             let stride = ui.row_height() + 1.0;
             assert!((ui.list_scroll.content_h - (total_items as f32 * stride + 8.0)).abs() < 0.01);
 

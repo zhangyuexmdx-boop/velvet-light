@@ -48,8 +48,8 @@ impl VeltUi {
         let exes = std::mem::take(&mut self.startup_exes);
         let body = self.draw_page_header(
             r,
-            "启动应用",
-            "统一管理注册表 Run 与启动目录（非破坏性开关）",
+            "开机启动",
+            "管理注册表 Run 与启动目录中的开机自启项（非破坏性开关）",
             "",
         );
         let summary_txt = format_text(

@@ -4835,55 +4835,6 @@ mod tests {
         Ok(())
     }
 
-    #[test]
-    fn isolated_input_expanded_group_has_one_focus_stop_per_instance() -> windows::core::Result<()>
-    {
-        use velt_core::ProcessCategory::App;
-        let (mut app, window) = input_window()?;
-        app.ui
-            .as_mut()
-            .unwrap()
-            .set_active_tab(ActiveTab::Processes);
-        app.state.mode = ViewMode::Normal;
-        app.state.sort = velt_state::SortColumn::Memory;
-        app.state.sort_asc = false;
-        app.state.toggle_group_expanded("worker.exe");
-        for (first, second) in [(1001, 1002), (1002, 1001)] {
-            let mut larger = make_proc(first, "worker.exe", App);
-            larger.private_working_set = 4096;
-            let mut smaller = make_proc(second, "worker.exe", App);
-            smaller.private_working_set = 2048;
-            app.state
-                .apply_snapshot(Arc::new(velt_core::SystemSnapshot {
-                    timestamp_ms: u64::from(first) + 1000,
-                    summary: Default::default(),
-                    processes: vec![larger, smaller, make_proc(1003, "other.exe", App)],
-                    ports: Vec::new(),
-                }));
-            let keys: Vec<_> = app
-                .state
-                .visible_process_items()
-                .iter()
-                .filter_map(|i| i.focus_key(app.state.mode))
-                .collect();
-            assert_eq!(keys, [(first, 100), (second, 100), (1003, 100)]);
-            app.state.selected_process = None;
-            app.ui.as_mut().unwrap().paint(window.0, &app.state);
-            for (vk, pid) in [
-                (0x28, first),
-                (0x28, second),
-                (0x28, 1003),
-                (0x26, second),
-                (0x26, first),
-            ] {
-                key(&mut app, window.0, vk, false);
-                assert_eq!(app.state.selected_process, Some((pid, 100)));
-            }
-            assert_eq!(app.input_probe.as_ref().unwrap().tasks, 0);
-        }
-        Ok(())
-    }
-
     fn find_action(
         ui: &VeltUi,
         width: i32,
