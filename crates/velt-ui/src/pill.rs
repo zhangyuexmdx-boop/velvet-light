@@ -48,6 +48,21 @@ fn fmt_pill_pct<'a>(
     buf
 }
 
+fn write_gpu_vram(buf: &mut String, bytes: u64) {
+    use std::fmt::Write as _;
+    if bytes == 0 {
+        buf.push('—');
+    } else {
+        let _ = write!(buf, "{:.1} G", bytes as f64 / 1_073_741_824.0);
+    }
+}
+
+fn fmt_gpu_vram(buf: &mut String, bytes: u64) -> &str {
+    buf.clear();
+    write_gpu_vram(buf, bytes);
+    buf
+}
+
 fn npu_label(buf: &mut String, sample: Option<f32>, compact: bool) -> &str {
     // Missing telemetry is not an idle device. Keep this slot stable while
     // the sampler is starting, and when a previously sampled device vanishes.
@@ -128,7 +143,7 @@ pub fn pill_dimensions(
                 (cfg.metrics.has(METRIC_CPU), 66.0),
                 (cfg.metrics.has(METRIC_MEM), 66.0),
                 (cfg.metrics.has(METRIC_NET), 78.0),
-                (show_gpu, 44.0),
+                (show_gpu, 64.0),
                 (show_npu, 44.0),
                 (show_disk, 52.0),
                 (show_temp, 42.0),
@@ -153,7 +168,7 @@ pub fn pill_dimensions(
                 (cfg.metrics.has(METRIC_CPU), 46.0),
                 (cfg.metrics.has(METRIC_MEM), 46.0),
                 (cfg.metrics.has(METRIC_NET), 104.0),
-                (show_gpu, 46.0),
+                (show_gpu, 88.0),
                 (show_npu, 46.0),
                 (show_disk, 46.0),
                 (show_temp, 38.0),
@@ -186,6 +201,7 @@ pub struct PillMetrics {
     pub rx_bps: Option<u64>,
     pub tx_bps: Option<u64>,
     pub gpu_pct: Option<f32>,
+    pub gpu_vram_used_bytes: u64,
     pub npu_pct: Option<f32>,
     pub disk_pct: Option<f32>,
     pub temp_celsius: Option<u32>,
@@ -433,7 +449,7 @@ pub fn draw_floating_pill_widget(
                 }
                 painter.draw_text(
                     "GPU",
-                    Rect::new(x, oy + 5.0, 44.0, 14.0),
+                    Rect::new(x, oy + 5.0, 62.0, 14.0),
                     FontStyle::Small,
                     TextAlign::Left,
                     &t.text_3,
@@ -441,12 +457,20 @@ pub fn draw_floating_pill_widget(
                 let pct = fmt_pill_pct(text_buf, "", g.round().clamp(0.0, 100.0) as u8, false);
                 painter.draw_text(
                     pct,
-                    Rect::new(x, oy + 19.0, 44.0, 16.0),
+                    Rect::new(x, oy + 19.0, 28.0, 16.0),
                     FontStyle::Mono,
                     TextAlign::Left,
                     &gpu_col,
                 );
-                x += 44.0;
+                let vram = fmt_gpu_vram(text_buf, metrics.gpu_vram_used_bytes);
+                painter.draw_text(
+                    vram,
+                    Rect::new(x + 28.0, oy + 19.0, 34.0, 16.0),
+                    FontStyle::SmallMono,
+                    TextAlign::Right,
+                    &t.text_3,
+                );
+                x += 64.0;
                 first = false;
             }
             if cfg.metrics.has(METRIC_NPU) {
@@ -642,7 +666,7 @@ pub fn draw_floating_pill_widget(
                 );
                 painter.draw_text(
                     net,
-                    Rect::new(ox + 10.0, foot_y + 5.0, 178.0, 18.0),
+                    Rect::new(ox + 10.0, foot_y + 5.0, w - 140.0, 18.0),
                     FontStyle::SmallMono,
                     TextAlign::Left,
                     &t.text_2,
@@ -652,10 +676,15 @@ pub fn draw_floating_pill_widget(
                 && let Some(g) = metrics.gpu_pct
             {
                 let gpu = g.round().clamp(0.0, 100.0) as u8;
-                let lbl = fmt_pill_pct(text_buf, "GPU ", gpu, false);
+                text_buf.clear();
+                {
+                    use std::fmt::Write as _;
+                    let _ = write!(text_buf, "GPU {gpu}% · ");
+                }
+                write_gpu_vram(text_buf, metrics.gpu_vram_used_bytes);
                 painter.draw_text(
-                    lbl,
-                    Rect::new(ox + w - 82.0, foot_y + 5.0, 72.0, 18.0),
+                    text_buf,
+                    Rect::new(ox + w - 124.0, foot_y + 5.0, 118.0, 18.0),
                     FontStyle::SmallMono,
                     TextAlign::Right,
                     &t.text_1,
@@ -727,15 +756,21 @@ pub fn draw_floating_pill_widget(
                     draw_sep(x);
                     x += 10.0;
                 }
-                let lbl = fmt_pill_pct(text_buf, "G ", g.round().clamp(0.0, 100.0) as u8, true);
+                let gpu = g.round().clamp(0.0, 100.0) as u8;
+                text_buf.clear();
+                {
+                    use std::fmt::Write as _;
+                    let _ = write!(text_buf, "G {gpu}% · ");
+                }
+                write_gpu_vram(text_buf, metrics.gpu_vram_used_bytes);
                 painter.draw_text(
-                    lbl,
-                    Rect::new(x, oy, 46.0, h - 2.0),
+                    text_buf,
+                    Rect::new(x, oy, 88.0, h - 2.0),
                     FontStyle::SmallMono,
                     TextAlign::Left,
                     &t.text_2,
                 );
-                x += 46.0;
+                x += 88.0;
                 first = false;
             }
             if cfg.metrics.has(METRIC_NPU) {
@@ -864,11 +899,16 @@ pub fn draw_floating_pill_widget(
                 &t.text_3,
             );
             if let Some(g) = metrics.gpu_pct {
-                let g_txt =
-                    fmt_pill_pct(text_buf, "GPU ", g.round().clamp(0.0, 100.0) as u8, false);
+                let gpu = g.round().clamp(0.0, 100.0) as u8;
+                text_buf.clear();
+                {
+                    use std::fmt::Write as _;
+                    let _ = write!(text_buf, "GPU {gpu}% · ");
+                }
+                write_gpu_vram(text_buf, metrics.gpu_vram_used_bytes);
                 painter.draw_text(
-                    g_txt,
-                    Rect::new(left_cx - 34.0, oy + 96.0, 68.0, 15.0),
+                    text_buf,
+                    Rect::new(left_cx - 56.0, oy + 96.0, 112.0, 15.0),
                     FontStyle::SmallMono,
                     TextAlign::Center,
                     &t.text_3,

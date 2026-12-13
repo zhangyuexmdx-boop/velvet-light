@@ -502,10 +502,10 @@ impl VeltUi {
                         },
                         if s.telemetry_pending {
                             "初始化中".to_owned()
-                        } else if s.gpu_name.is_empty() {
-                            "无独立 GPU".to_owned()
+                        } else if s.gpu_name.is_empty() || s.gpu_vram_total_bytes == 0 {
+                            "—".to_owned()
                         } else {
-                            s.gpu_name.clone()
+                            format!("{:.1} G", s.gpu_vram_used_bytes as f64 / 1_073_741_824.0)
                         },
                     )
                 } else {
