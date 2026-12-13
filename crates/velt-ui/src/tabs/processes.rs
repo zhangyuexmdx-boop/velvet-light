@@ -505,7 +505,11 @@ impl VeltUi {
                         } else if s.gpu_name.is_empty() || s.gpu_vram_total_bytes == 0 {
                             "—".to_owned()
                         } else {
-                            format!("{:.1} G", s.gpu_vram_used_bytes as f64 / 1_073_741_824.0)
+                            format!(
+                                "{:.1} / {:.1} G",
+                                s.gpu_vram_used_bytes as f64 / 1_073_741_824.0,
+                                s.gpu_vram_total_bytes as f64 / 1_073_741_824.0
+                            )
                         },
                     )
                 } else {
@@ -616,13 +620,19 @@ impl VeltUi {
         ];
         let pad_x = 24.0;
         let gap = 10.0;
-        let card_w = ((r.w - pad_x * 2.0 - gap * 4.0) / 5.0).max(60.0);
+        let available = (r.w - pad_x * 2.0 - gap * 4.0).max(300.0);
+        let weights = [1.0f32, 1.0, 1.0, 1.0, 1.35];
+        let unit = available / weights.iter().sum::<f32>();
+        let widths = weights.map(|w| (unit * w).floor().max(60.0));
+        let mut card_x = (r.x + pad_x).round();
+        let mut widths_iter = widths.into_iter();
         let card_h = (r.h - 12.0).max(60.0);
         for (i, ((val, sub), (lbl, pmetric, mkind))) in
             self.kpi_text.iter().zip(kpi_meta).enumerate()
         {
-            let card_x = (r.x + pad_x + i as f32 * (card_w + gap)).round();
-            let cell_r = Rect::new(card_x, r.y + 6.0, card_w.floor(), card_h);
+            let card_w = widths_iter.next().unwrap_or(60.0);
+            let cell_r = Rect::new(card_x, r.y + 6.0, card_w, card_h);
+            card_x += card_w + gap;
             let hov =
                 !self.any_overlay_open() && cell_r.contains(self.hover_pos.0, self.hover_pos.1);
             let mcol = t.metric_color(mkind);
@@ -657,7 +667,11 @@ impl VeltUi {
                 };
                 self.painter.draw_sparkline(spark_r, tail, s_max, 1.5, mcol);
             }
-            let val_w = (inner_w * 0.58).max(56.0);
+            let val_w = if i == 4 {
+                (inner_w * 0.44).max(48.0)
+            } else {
+                (inner_w * 0.58).max(56.0)
+            };
             self.painter.draw_text(
                 val,
                 Rect::new(inner_x, cell_r.y + 27.0, val_w, 24.0),

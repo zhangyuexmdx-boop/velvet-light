@@ -135,6 +135,7 @@ struct PillShared {
     tx_bps: Option<u64>,
     gpu_pct: Option<f32>,
     gpu_vram_used_bytes: u64,
+    gpu_vram_total_bytes: u64,
     npu_pct: Option<f32>,
     disk_pct: Option<f32>,
     temp_celsius: Option<u32>,
@@ -348,6 +349,7 @@ impl PillHandler for AppPillHandler {
                     tx_bps: st.tx_bps,
                     gpu_pct: st.gpu_pct,
                     gpu_vram_used_bytes: st.gpu_vram_used_bytes,
+                    gpu_vram_total_bytes: st.gpu_vram_total_bytes,
                     npu_pct: st.npu_pct,
                     disk_pct: st.disk_pct,
                     temp_celsius: st.temp_celsius,
@@ -1356,6 +1358,7 @@ impl VeltApp {
                     tx_bps: None,
                     gpu_pct: None,
                     gpu_vram_used_bytes: 0,
+                    gpu_vram_total_bytes: 0,
                     npu_pct: None,
                     disk_pct: None,
                     temp_celsius: None,
@@ -3998,6 +4001,12 @@ impl WindowHandler for VeltApp {
                         0
                     } else {
                         snap.summary.gpu_vram_used_bytes
+                    };
+                st.gpu_vram_total_bytes =
+                    if snap.summary.telemetry_pending || snap.summary.gpu_name.is_empty() {
+                        0
+                    } else {
+                        snap.summary.gpu_vram_total_bytes
                     };
                 st.npu_pct = snap.summary.npus.first().map(|n| n.utilization_percent);
                 st.temp_celsius = snap.summary.gpus.first().and_then(|g| g.temp_celsius);

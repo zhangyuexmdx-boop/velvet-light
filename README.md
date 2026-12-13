@@ -3,7 +3,7 @@
   <h1>Velvet Light</h1>
   <p>A lean, native Windows task manager replacement written in Rust.</p>
   <p>
-    <img src="https://img.shields.io/badge/version-1.0.0-4c3f75?style=flat-square" alt="1.0.0" />
+    <img src="https://img.shields.io/badge/version-1.0.1-4c3f75?style=flat-square" alt="1.0.1" />
     <img src="https://img.shields.io/badge/license-MIT-4b5563?style=flat-square" alt="MIT License" />
     <img src="https://img.shields.io/badge/platform-Windows%2010%20(1703%2B)%20%2F%2011-5b6b9a?style=flat-square" alt="Windows 10 (1703+) / 11" />
     <img src="https://img.shields.io/badge/binary-~1%20MB-4e7f6b?style=flat-square" alt="~1 MB" />
@@ -86,7 +86,7 @@ Same machine and session, three alternating rounds with the window open and idle
 warm; the native Task Manager was measured by temporarily removing the IFEO redirect and restoring
 it immediately afterwards. Values are medians.
 
-| Metric | Windows Task Manager | Velvet Light 1.0.0 | Difference |
+| Metric | Windows Task Manager | Velvet Light 1.0.1 | Difference |
 | :--- | ---: | ---: | ---: |
 | Executable size | 5.23 MB | 1.21 MB | 77% smaller |
 | Launch to visible window | 681 ms | 94 ms | 7.2× faster |
