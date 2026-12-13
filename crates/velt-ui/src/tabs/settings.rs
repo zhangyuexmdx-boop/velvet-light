@@ -13,7 +13,7 @@ const CATEGORY_SUBTITLES: [&str; 3] = [
     "采样频率、告警阈值、全屏避让",
     "内存清理、开机自启、窗口行为与渲染",
 ];
-const SIDEBAR_W: f32 = 196.0;
+const SIDEBAR_W: f32 = 176.0;
 const GROUP_GAP: f32 = 22.0;
 const CARD_RADIUS: f32 = 10.0;
 const ROW_PAD_X: f32 = 16.0;

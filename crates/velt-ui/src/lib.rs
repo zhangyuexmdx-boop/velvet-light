@@ -1016,7 +1016,7 @@ fn switch_anim_key(action: &UiAction) -> u64 {
     hasher.finish()
 }
 
-pub(crate) const SIDEBAR_W: f32 = 184.0;
+pub(crate) const SIDEBAR_W: f32 = 160.0;
 pub(crate) const HEADER_H: f32 = 48.0;
 pub(crate) const PAGE_HEADER_H: f32 = 62.0;
 pub(crate) const KPI_H: f32 = 80.0;
@@ -4026,8 +4026,8 @@ impl VeltUi {
         );
         self.painter.draw_text(
             "Velvet Light",
-            Rect::new(r.x + 40.0, r.y + 9.0, r.w - 48.0, 26.0),
-            FontStyle::Brand,
+            Rect::new(r.x + 40.0, r.y + 11.0, r.w - 46.0, 22.0),
+            FontStyle::BodyMedium,
             TextAlign::Left,
             &t.text_1,
         );
@@ -4100,7 +4100,7 @@ impl VeltUi {
         };
         let footer_color = t.text_3;
         self.painter.draw_text(
-            concat!("Velvet Light v", env!("CARGO_PKG_VERSION")),
+            concat!("v", env!("CARGO_PKG_VERSION")),
             nav.version(),
             FontStyle::SmallMono,
             TextAlign::Left,
