@@ -88,12 +88,16 @@ it immediately afterwards. Values are medians.
 | Metric | Windows Task Manager | Velvet Light 1.0.0 | Difference |
 | :--- | ---: | ---: | ---: |
 | Executable size | 5.23 MB | 1.21 MB | 77% smaller |
-| Launch to visible window | 669 ms | 92 ms | 7.3× faster |
-| Idle working set (6 s) | 156.3 MB | 80.8 MB | 48% lower |
-| Idle private memory (6 s) | 139.8 MB | 104.2 MB | 25% lower |
-| Idle CPU, 6 s mean on 36 logical cores | 0.11% | 0.02% | 82% lower |
+| Launch to visible window | 681 ms | 94 ms | 7.2× faster |
+| Idle working set (6 s) | 155.1 MB | 82.6 MB | 47% lower |
+| Idle private memory (6 s) | 137.1 MB | 104.3 MB | 24% lower |
+| Idle CPU, 6 s mean on 36 logical cores | 0.09% | 0.01% | 89% lower |
 
 These numbers describe the measured idle state on this machine, not a cold-boot benchmark.
+
+The grouped table projection was also benchmarked on a synthetic 2,000-process / 200-group
+snapshot: the per-rebuild cost dropped from 5.31 ms to 3.49 ms after replacing per-row Unicode
+lowercase allocations with borrowed case-folded keys and a fast non-cryptographic hasher (−34%).
 
 ## Scope
 

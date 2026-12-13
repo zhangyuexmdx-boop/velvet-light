@@ -1297,13 +1297,15 @@ impl AppState {
         let matches_query = if let Some(pq) = port_query {
             row.primary_port
                 .is_some_and(|port| pq.is_empty() || pq.parse::<u16>() == Ok(port))
-        } else {
-            query.is_empty()
-                || velt_core::to_lowercase_unicode(&row.name).contains(query)
-                || row.pid.to_string().contains(query)
+        } else if query.is_empty() {
+            true
+        } else if query.bytes().all(|b| b.is_ascii_digit()) {
+            row.pid.to_string().contains(query)
                 || row
                     .primary_port
                     .is_some_and(|p| p.to_string().contains(query))
+        } else {
+            contains_folded(&row.name, query)
         };
         matches_filter && matches_query
     }
@@ -1335,7 +1337,7 @@ impl AppState {
         };
         let query = velt_core::to_lowercase_unicode(self.search_query.trim());
         let exact_port = query.strip_prefix(':').filter(|p| !p.is_empty());
-        let mut primary_ports: HashMap<u32, u16> = HashMap::new();
+        let mut primary_ports: FastMap<u32, u16> = FastMap::default();
         for port in &snapshot.ports {
             if exact_port.is_some_and(|q| q.parse::<u16>() != Ok(port.local_port)) {
                 continue;
@@ -1411,7 +1413,7 @@ impl AppState {
         }
 
         let rows = self.visible_rows();
-        let mut primary_ports: HashMap<u32, u16> = HashMap::new();
+        let mut primary_ports: FastMap<u32, u16> = FastMap::default();
         let mut expanded_children: HashMap<&str, Vec<&ProcessSample>> = HashMap::new();
         if self.mode == ViewMode::Normal
             && self.search_query.trim().is_empty()
@@ -1571,10 +1573,92 @@ impl AppState {
     }
 }
 
-#[derive(PartialEq, Eq, PartialOrd, Ord)]
-enum TextSortKey {
-    Ascending(String),
-    Descending(std::cmp::Reverse<String>),
+/// Small non-cryptographic hasher for hot table maps (Fx-style).
+#[derive(Default)]
+struct FastHasher(u64);
+
+impl std::hash::Hasher for FastHasher {
+    fn finish(&self) -> u64 {
+        self.0
+    }
+    fn write(&mut self, bytes: &[u8]) {
+        const K: u64 = 0x517c_c1b7_2722_0a95;
+        for chunk in bytes.chunks(8) {
+            let mut word = [0u8; 8];
+            word[..chunk.len()].copy_from_slice(chunk);
+            self.0 = (self.0.rotate_left(5) ^ u64::from_le_bytes(word)).wrapping_mul(K);
+        }
+    }
+    fn write_u8(&mut self, i: u8) {
+        self.write_u64(u64::from(i));
+    }
+    fn write_u32(&mut self, i: u32) {
+        self.write_u64(u64::from(i));
+    }
+    fn write_u64(&mut self, i: u64) {
+        const K: u64 = 0x517c_c1b7_2722_0a95;
+        self.0 = (self.0.rotate_left(5) ^ i).wrapping_mul(K);
+    }
+    fn write_usize(&mut self, i: usize) {
+        self.write_u64(i as u64);
+    }
+}
+type FastMap<K, V> = HashMap<K, V, std::hash::BuildHasherDefault<FastHasher>>;
+
+/// Case-insensitive comparison without allocating a lowercased copy.
+fn cmp_folded(a: &str, b: &str) -> std::cmp::Ordering {
+    let mut ai = a.chars().flat_map(char::to_lowercase);
+    let mut bi = b.chars().flat_map(char::to_lowercase);
+    loop {
+        match (ai.next(), bi.next()) {
+            (Some(x), Some(y)) => match x.cmp(&y) {
+                std::cmp::Ordering::Equal => {}
+                other => return other,
+            },
+            (Some(_), None) => return std::cmp::Ordering::Greater,
+            (None, Some(_)) => return std::cmp::Ordering::Less,
+            (None, None) => return std::cmp::Ordering::Equal,
+        }
+    }
+}
+
+fn contains_folded(haystack: &str, needle: &str) -> bool {
+    if haystack.is_ascii() && needle.is_ascii() {
+        haystack
+            .as_bytes()
+            .windows(needle.len())
+            .any(|w| w.eq_ignore_ascii_case(needle.as_bytes()))
+    } else {
+        velt_core::to_lowercase_unicode(haystack).contains(needle)
+    }
+}
+
+/// Borrowed case-folded name key; hash and equality agree with `cmp_folded`.
+#[derive(Clone, Copy)]
+struct NameKey<'a>(&'a str);
+
+impl PartialEq for NameKey<'_> {
+    fn eq(&self, other: &Self) -> bool {
+        if self.0.is_ascii() && other.0.is_ascii() {
+            self.0.eq_ignore_ascii_case(other.0)
+        } else {
+            cmp_folded(self.0, other.0).is_eq()
+        }
+    }
+}
+impl Eq for NameKey<'_> {}
+impl std::hash::Hash for NameKey<'_> {
+    fn hash<H: std::hash::Hasher>(&self, state: &mut H) {
+        if self.0.is_ascii() {
+            for byte in self.0.as_bytes() {
+                byte.to_ascii_lowercase().hash(state);
+            }
+        } else {
+            for ch in self.0.chars().flat_map(char::to_lowercase) {
+                ch.hash(state);
+            }
+        }
+    }
 }
 
 #[inline(never)]
@@ -1583,18 +1667,14 @@ fn sort_rows(rows: &mut [ProcessRow], sort: SortColumn, asc: bool) {
         sort,
         SortColumn::Name | SortColumn::User | SortColumn::Description
     ) {
-        rows.sort_by_cached_key(|row| {
-            let text = velt_core::to_lowercase_unicode(match sort {
-                SortColumn::Name => row.name.as_str(),
-                SortColumn::User => row.user.as_ref(),
-                _ => row.desc.as_ref(),
-            });
-            let key = if asc {
-                TextSortKey::Ascending(text)
-            } else {
-                TextSortKey::Descending(std::cmp::Reverse(text))
+        rows.sort_unstable_by(|a, b| {
+            let (left, right) = match sort {
+                SortColumn::Name => (a.name.as_str(), b.name.as_str()),
+                SortColumn::User => (a.user.as_ref(), b.user.as_ref()),
+                _ => (a.desc.as_ref(), b.desc.as_ref()),
             };
-            (key, row.pid)
+            let cmp = cmp_folded(left, right);
+            (if asc { cmp } else { cmp.reverse() }).then(a.pid.cmp(&b.pid))
         });
         return;
     }
@@ -1675,14 +1755,14 @@ fn tree_rows(rows: Vec<ProcessRow>) -> Vec<ProcessRow> {
     result
 }
 
-fn aggregate(
+fn aggregate<S: std::hash::BuildHasher>(
     processes: &[ProcessSample],
-    primary_ports: &HashMap<u32, u16>,
+    primary_ports: &HashMap<u32, u16, S>,
     engines: &[velt_core::GpuProcessEngine],
 ) -> Vec<ProcessRow> {
-    let mut groups: HashMap<String, (ProcessRow, u64)> = HashMap::new();
+    let mut groups: FastMap<NameKey<'_>, (ProcessRow, u64)> = FastMap::default();
     for process in processes {
-        match groups.entry(velt_core::to_lowercase_unicode(&process.name)) {
+        match groups.entry(NameKey(&process.name)) {
             Entry::Vacant(entry) => {
                 let mut row = ProcessRow::from(process);
                 row.primary_port = primary_ports.get(&process.pid).copied();
@@ -1762,20 +1842,18 @@ fn aggregate(
             }
         }
     }
-    let pid_groups: HashMap<_, _> = processes
-        .iter()
-        .map(|p| (p.pid, velt_core::to_lowercase_unicode(&p.name)))
-        .collect();
-    let mut engine_totals = HashMap::<(&str, u64, u32, u32), f32>::new();
+    let pid_groups: FastMap<u32, &str> =
+        processes.iter().map(|p| (p.pid, p.name.as_str())).collect();
+    let mut engine_totals = FastMap::<(NameKey<'_>, u64, u32, u32), f32>::default();
     for engine in engines {
         if let Some(name) = pid_groups.get(&engine.pid) {
             *engine_totals
-                .entry((name, engine.luid, engine.physical, engine.engine))
+                .entry((NameKey(name), engine.luid, engine.physical, engine.engine))
                 .or_default() += engine.utilization_percent;
         }
     }
     for ((name, _, _, _), total) in engine_totals {
-        if let Some((row, _)) = groups.get_mut(name) {
+        if let Some((row, _)) = groups.get_mut(&name) {
             row.gpu_percent = row.gpu_percent.max(total.min(100.0));
         }
     }

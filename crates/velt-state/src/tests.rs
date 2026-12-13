@@ -2258,3 +2258,53 @@ fn meter_fix_cold_cpu_and_nic() {
     assert_eq!(state.active_net_history().unwrap().rx.to_vec(), [0.0]);
     assert_eq!(state.net_histories[&1].rx.len(), 5);
 }
+
+#[test]
+#[ignore = "table projection benchmark; run with --ignored --nocapture"]
+fn table_projection_benchmark() {
+    use std::hint::black_box;
+    use std::time::Instant;
+    let mut app = AppState::new();
+    let mut procs = Vec::with_capacity(2000);
+    for i in 0..2000u32 {
+        let name = format!("proc-{:03}.exe", i % 200);
+        procs.push(process(
+            10_000 + i,
+            &name,
+            u64::from(i % 700) * 1024 * 1024,
+            1.0,
+        ));
+    }
+    app.mode = ViewMode::Normal;
+    app.sort = SortColumn::Memory;
+    app.sort_asc = false;
+    app.apply_snapshot(Arc::new(velt_core::SystemSnapshot {
+        timestamp_ms: 1,
+        summary: Default::default(),
+        processes: procs,
+        ports: Vec::new(),
+    }));
+
+    let mut run = |label: &str, query: &str| {
+        app.search_query = query.to_owned();
+        black_box(app.visible_process_items());
+        let start = Instant::now();
+        let mut total = 0usize;
+        for _ in 0..50 {
+            total += black_box(app.visible_process_items()).len();
+        }
+        let per = start.elapsed().as_secs_f64() * 1000.0 / 50.0;
+        eprintln!("{label}: {per:.3} ms/build ({total} rows total)");
+    };
+    run("empty query", "");
+    run("text query", "proc-12");
+    app.search_query.clear();
+    let start = Instant::now();
+    for _ in 0..50 {
+        black_box(app.visible_rows());
+    }
+    eprintln!(
+        "visible_rows only: {:.3} ms",
+        start.elapsed().as_secs_f64() * 1000.0 / 50.0
+    );
+}
