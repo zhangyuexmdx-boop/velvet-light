@@ -1121,10 +1121,19 @@ impl VeltUi {
                         .filter(|n| !n.is_empty())
                         .unwrap_or(title.as_str());
                     let mut sub_buf = std::mem::take(&mut self.label_buf);
-                    let cpu_sub = format_text(
-                        &mut sub_buf,
-                        format_args!("{logical} 逻辑处理器 · 60 秒实时采样 · 计入睿频频率缩放"),
-                    );
+                    let cpu_sub = if crate::i18n::language() == crate::i18n::Language::En {
+                        format_text(
+                            &mut sub_buf,
+                            format_args!(
+                                "{logical} logical processors · 60 s live · includes turbo scaling"
+                            ),
+                        )
+                    } else {
+                        format_text(
+                            &mut sub_buf,
+                            format_args!("{logical} 逻辑处理器 · 60 秒实时采样 · 计入睿频频率缩放"),
+                        )
+                    };
                     self.draw_perf_heading(
                         Rect::new(px, right_r.y, pw, 64.0),
                         cpu_title,
@@ -1138,8 +1147,11 @@ impl VeltUi {
                     let track_w = seg1_w + seg2_w + 8.0;
                     let track_r = Rect::new(px, right_r.y + 74.0, track_w, 28.0);
                     let mut seg_buf = std::mem::take(&mut self.fmt_buf);
-                    let seg2_lbl =
-                        format_text(&mut seg_buf, format_args!("逻辑处理器 ({logical})"));
+                    let seg2_lbl = if crate::i18n::language() == crate::i18n::Language::En {
+                        format_text(&mut seg_buf, format_args!("Logical processors ({logical})"))
+                    } else {
+                        format_text(&mut seg_buf, format_args!("逻辑处理器 ({logical})"))
+                    };
                     self.draw_segmented_two(
                         track_r,
                         seg1_w,
@@ -1744,7 +1756,14 @@ impl VeltUi {
             } else {
                 "待采样"
             };
-            let core_txt = format_text(&mut self.label_buf, format_args!("{logical} 逻辑处理器"));
+            let core_txt = if crate::i18n::language() == crate::i18n::Language::En {
+                format_text(
+                    &mut self.label_buf,
+                    format_args!("{logical} logical processors"),
+                )
+            } else {
+                format_text(&mut self.label_buf, format_args!("{logical} 逻辑处理器"))
+            };
             for (i, (k, v)) in [
                 ("内核态 / 用户态", ku_txt),
                 ("处理器拓扑", core_txt),

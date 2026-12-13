@@ -127,7 +127,11 @@ impl VeltUi {
             if searching {
                 let mut buf = std::mem::take(&mut self.label_buf);
                 buf.clear();
-                let _ = write!(&mut buf, "搜索结果 · \"{}\"", self.settings_search.trim());
+                if crate::i18n::language() == crate::i18n::Language::En {
+                    let _ = write!(&mut buf, "Results · \"{}\"", self.settings_search.trim());
+                } else {
+                    let _ = write!(&mut buf, "搜索结果 · \"{}\"", self.settings_search.trim());
+                }
                 self.painter.draw_text(
                     &buf,
                     Rect::new(page.x, page.y, page.w, 26.0),

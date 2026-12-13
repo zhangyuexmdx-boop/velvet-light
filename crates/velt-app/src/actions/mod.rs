@@ -170,6 +170,7 @@ pub(crate) fn dispatch(app: &mut VeltApp, hwnd: HWND, action: &UiAction) -> Disp
         | UiAction::ToggleCpuUseUtility
         | UiAction::ToggleLaunchAtStartup
         | UiAction::ToggleTaskmgrTakeover
+        | UiAction::ToggleLanguage
         | UiAction::ToggleAlwaysOnTop
         | UiAction::ToggleTrimOnTrayHide
         | UiAction::ToggleHardwareAcceleration

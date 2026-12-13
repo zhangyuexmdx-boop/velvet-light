@@ -47,6 +47,8 @@ use velt_state::{
     AppState, DrawerTab, PortProtoFilter, PortStateFilter, ProcessFilter, ProcessListItem,
     SortColumn, ViewMode,
 };
+pub mod i18n;
+
 use windows::Win32::Foundation::HWND;
 use windows::Win32::Graphics::Direct2D::Common::D2D1_COLOR_F;
 
@@ -61,13 +63,13 @@ pub enum ActiveTab {
 
 impl ActiveTab {
     fn title(self) -> &'static str {
-        match self {
+        i18n::tr(match self {
             Self::Processes => "进程",
             Self::Performance => "性能",
             Self::Models => "模型",
             Self::Startup => "开机启动",
             Self::Settings => "设置",
-        }
+        })
     }
 
     pub fn nav_index(self) -> usize {
@@ -344,6 +346,7 @@ pub enum UiAction {
     SetWatchMetric(WatchMetric),
     ToggleLaunchAtStartup,
     ToggleTaskmgrTakeover,
+    ToggleLanguage,
     ToggleAlwaysOnTop,
     ToggleTrimOnTrayHide,
     ToggleHardwareAcceleration,
@@ -4201,7 +4204,7 @@ impl VeltUi {
         }
 
         let ctrl_y = (r.y + (r.h - 28.0) * 0.5).round();
-        let right_edge = r.x + r.w - 184.0;
+        let right_edge = r.x + r.w - 226.0;
         let crumb = self.active_tab.title();
         let crumb_w = self
             .painter
@@ -4284,6 +4287,27 @@ impl VeltUi {
     fn draw_window_controls(&mut self, r: Rect) {
         let t = self.theme;
         let cap_x = r.x + r.w - 176.0;
+        let lang_r = Rect::new(cap_x - 36.0, r.y + (r.h - 28.0) * 0.5, 30.0, 28.0);
+        let lang_hovered =
+            !self.any_overlay_open() && lang_r.contains(self.hover_pos.0, self.hover_pos.1);
+        if lang_hovered {
+            self.painter.fill_rounded_rect(lang_r, 6.0, &t.hover);
+        }
+        let lang_label = if i18n::language() == i18n::Language::En {
+            "EN"
+        } else {
+            "中"
+        };
+        self.painter.draw_text(
+            lang_label,
+            lang_r,
+            FontStyle::Small,
+            TextAlign::Center,
+            if lang_hovered { &t.text_1 } else { &t.text_2 },
+        );
+        self.push_hit(lang_r, UiAction::ToggleLanguage);
+        #[cfg(test)]
+        self.header_control_rects.push(lang_r);
         let pin_r = Rect::new(cap_x, r.y, 44.0, r.h - 1.0);
         let pin_hovered =
             !self.any_overlay_open() && pin_r.contains(self.hover_pos.0, self.hover_pos.1);

@@ -161,6 +161,23 @@ pub(crate) fn handle(app: &mut VeltApp, hwnd: HWND, action: &UiAction) -> Option
             }
             st.save_settings();
         }
+        UiAction::ToggleLanguage => {
+            let lang = {
+                let mut st = app.pill_shared.borrow_mut();
+                st.settings.language = if st.settings.language == 1 { 0 } else { 1 };
+                st.save_settings();
+                st.settings.language
+            };
+            velt_ui::i18n::set_language(velt_ui::i18n::Language::from_u8(lang));
+            if let Some(ui) = &mut app.ui {
+                ui.show_toast(if lang == 1 {
+                    "已切换为中文"
+                } else {
+                    "Switched to English"
+                });
+            }
+            invalidate(hwnd);
+        }
         UiAction::ToggleTaskmgrTakeover => {
             {
                 let mut st = app.pill_shared.borrow_mut();

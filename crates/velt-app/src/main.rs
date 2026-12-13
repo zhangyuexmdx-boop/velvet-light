@@ -2536,6 +2536,8 @@ impl WindowHandler for VeltApp {
         }
         self.pill_shared.borrow_mut().main_hwnd = Some(hwnd);
         let settings_copy = {
+            // UI strings are resolved through the shared language state.
+
             let mut st = self.pill_shared.borrow_mut();
             st.theme = Theme::light();
             st.settings.clone()
@@ -2543,6 +2545,7 @@ impl WindowHandler for VeltApp {
         if settings_copy.always_on_top {
             set_window_topmost(hwnd, true);
         }
+        velt_ui::i18n::set_language(velt_ui::i18n::Language::from_u8(settings_copy.language));
         match VeltUi::new_with_font_scale(dpi, settings_copy.font_scale_pct) {
             Ok(mut ui) => {
                 let initial_theme = self.pill_shared.borrow().theme;

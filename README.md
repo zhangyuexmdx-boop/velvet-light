@@ -41,6 +41,8 @@ one settings page.
   hardware acceleration.
 - **Task Manager takeover** — first launch offers a one-time elevation prompt that redirects
   `taskmgr.exe` to Velvet Light; a Settings switch can turn it off again.
+- **English and Chinese** — English is the default; the language button in the top-right header
+  switches the interface instantly and the choice is saved.
 
 ## Task Manager takeover
 
@@ -86,10 +88,10 @@ it immediately afterwards. Values are medians.
 | Metric | Windows Task Manager | Velvet Light 1.0.0 | Difference |
 | :--- | ---: | ---: | ---: |
 | Executable size | 5.23 MB | 1.21 MB | 77% smaller |
-| Launch to visible window | 711 ms | 66 ms | 10.8× faster |
-| Idle working set (6 s) | 153.4 MB | 81.1 MB | 47% lower |
-| Idle private memory (6 s) | 137.2 MB | 103.9 MB | 24% lower |
-| Idle CPU, 6 s mean on 36 logical cores | 0.08% | 0.02% | 75% lower |
+| Launch to visible window | 669 ms | 92 ms | 7.3× faster |
+| Idle working set (6 s) | 156.3 MB | 80.8 MB | 48% lower |
+| Idle private memory (6 s) | 139.8 MB | 104.2 MB | 25% lower |
+| Idle CPU, 6 s mean on 36 logical cores | 0.11% | 0.02% | 82% lower |
 
 These numbers describe the measured idle state on this machine, not a cold-boot benchmark.
 

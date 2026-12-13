@@ -52,10 +52,17 @@ impl VeltUi {
             "管理注册表 Run 与启动目录中的开机自启项（非破坏性开关）",
             "",
         );
-        let summary_txt = format_text(
-            &mut label_buf,
-            format_args!("{enabled_cnt} / {} 已启用", startups.len()),
-        );
+        let summary_txt = if crate::i18n::language() == crate::i18n::Language::En {
+            format_text(
+                &mut label_buf,
+                format_args!("{enabled_cnt} / {} enabled", startups.len()),
+            )
+        } else {
+            format_text(
+                &mut label_buf,
+                format_args!("{enabled_cnt} / {} 已启用", startups.len()),
+            )
+        };
         self.painter.draw_text(
             summary_txt,
             Rect::new(r.x + r.w - 24.0 - 140.0, r.y + 18.0, 140.0, 20.0),

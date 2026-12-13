@@ -1731,6 +1731,7 @@ impl Painter {
         align: TextAlign,
         color: &D2D1_COLOR_F,
     ) {
+        let text = crate::i18n::tr(text);
         let Some((target, brush)) = self.set_color(color) else {
             return;
         };
@@ -2061,6 +2062,7 @@ impl Painter {
 
     #[inline(never)]
     pub fn measure_text_width(&self, text: &str, style: FontStyle) -> f32 {
+        let text = crate::i18n::tr(text);
         if text.is_empty() {
             return 0.0;
         }

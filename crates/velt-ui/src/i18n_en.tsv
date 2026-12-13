@@ -1,0 +1,308 @@
+进程	Processes
+性能	Performance
+模型	Models
+开机启动	Startup
+设置	Settings
+系统	System
+0.5 秒	0.5 s
+0.5s 高频 · 70% 敏感告警 · 保持常显	0.5 s fast · 70% alert · always visible
+1.0 秒	1.0 s
+1.0s 节拍 · 85% 告警 · 全屏自动避让	1.0 s · 85% alert · auto-hide fullscreen
+2.0 秒	2.0 s
+2.0s 节能 · 全屏隐藏浮窗并静默提醒	2.0 s saver · hide pill, mute alerts
+CPU 口径计入频率变化 (Processor Utility)	CPU includes frequency scaling (Processor Utility)
+CPU 持续高负载告警阈值	Sustained CPU alert threshold
+Direct2D 硬件加速渲染	Direct2D hardware acceleration
+上次释放	Last freed
+主窗口始终置顶	Keep window on top
+使用 GPU 合成高帧率图表与平滑滚动（关闭后回退软件渲染）	Composite charts and smooth scrolling on the GPU (falls back to software)
+保持 Velvet Light 窗口悬浮于其他常规应用之上	Keep Velvet Light above regular windows
+保留当前主题配色，仅调整采样与避让策略	Keep current colors; adjust sampling and fullscreen rules only
+全屏与游戏自动避让	Fullscreen and game avoidance
+全屏时自动降频采样	Slow sampling in fullscreen
+全屏时自动隐藏桌面浮窗	Hide the pill in fullscreen
+全屏时静默非紧急异常提醒	Mute non-urgent alerts in fullscreen
+全屏期间暂不弹出非紧急进程异常通知卡片	Suppress non-urgent process alert cards while fullscreen
+全屏期间自动将采样节拍降至 2.0 秒以减少 CPU 唤醒	Slow sampling to 2.0 s in fullscreen to reduce wakeups
+内存	Memory
+内存清理	Memory cleanup
+内存清理、开机自启、窗口行为与渲染	Cleanup, startup, window behavior and rendering
+单进程或整机持续高于阈值时触发高亮提醒	Highlight when a process or the system stays above the threshold
+后台识别内存持续泄漏、句柄暴涨与无响应进程	Detect sustained leaks, handle spikes and unresponsive processes
+启动与窗口	Startup and window
+场景方案一键配置	Scenario presets
+实时资源异常检测	Live resource anomaly detection
+实时过滤全部 3 个设置分类中的匹配分组	Filter all 3 settings groups as you type
+导出	Export
+已开	On
+已忽略的异常进程	Ignored anomalous processes
+已用 	Used 
+平衡办公	Balanced work
+开发者深度监控	Developer deep monitoring
+开机自动启动	Launch at login
+恢复	Resume
+恢复全部	Restore all
+悬停列表时冻结排序跳动	Freeze sorting while hovering the list
+手动清理	Manual cleanup
+打开主窗口时默认展示的功能标签页	Tab shown when the main window opens
+按需执行一次，不修改系统设置，也不结束任何进程	Run once on demand; changes no settings and ends no processes
+接管系统任务管理器	Take over Task Manager
+控制主界面、图表与浮窗的数据采集频率	Sampling rate for the window, charts and pill
+搜索设置项...	Search settings...
+显示传感器温度	Show sensor temperature
+显示处理器占用	Show processor usage
+显示实时收发速率	Show live throughput
+显示显卡利用率	Show GPU utilization
+显示物理内存占用	Show physical memory usage
+显示磁盘吞吐	Show disk throughput
+未找到匹配的设置项，请尝试其他关键词	No matching settings. Try another keyword.
+本次会话累计 	Session total 
+桌面悬浮胶囊	Desktop pill
+桌面浮窗	Floating pill
+桌面浮窗 悬浮窗 预览 灵动胶囊 精工面板 极简微条 环形仪表 材质 不透明度 透明度 指标 双击 锁定 磁吸 穿透 pill float	desktop pill overlay preview capsule card micro ring material opacity metrics double click lock snap click through
+检测到独占/无边框全屏应用时自动生效	Applies when an exclusive or borderless fullscreen app is detected
+浮窗	Pill
+温度	Temperature
+渲染	Rendering
+游戏免打扰	Game focus
+物理内存	Physical memory
+物理内存占用告警阈值	Memory alert threshold
+物理内存占用突破红线时触发状态警示	Show a warning when memory crosses the alert line
+独立桌面悬浮仪表 · 指标开关与位置锁定	Standalone desktop gauge · metrics and position lock
+监控	Monitor
+监控 自动化 场景 平衡办公 开发者 游戏免打扰 采样 刷新 频率 processor utility 异常检测 告警 阈值 全屏 避让	monitoring automation scenarios balanced developer game sampling refresh rate processor utility anomaly alert threshold fullscreen avoidance
+监控与自动化	Monitoring and automation
+磁盘	Disk
+立即温和清理	Gentle clean now
+系统与配置	System and configuration
+系统与配置 开机自启 默认启动视图 置顶 悬停 冻结排序 硬件加速 direct2d autostart	system configuration autostart default view pin hover freeze sort hardware acceleration direct2d
+系统集成	System integration
+网络	Network
+置顶显示轻量硬件读数	Always-on-top lightweight hardware readout
+运行 taskmgr.exe 时直接打开 Velvet Light（首次开启需管理员授权）	Open Velvet Light whenever taskmgr.exe runs (admin approval once)
+这些进程不会再触发异常检测告警	These processes will not trigger anomaly alerts
+遥测刷新节拍	Telemetry cadence
+避免游戏或全屏播放视频时遮挡画面	Avoid covering games or fullscreen video
+采样引擎与告警红线	Sampling engine and alert lines
+采样频率、告警阈值、全屏避让	Sampling, alert thresholds and fullscreen behavior
+释放后台进程工作集与低优先级待机列表	Release background working sets and low-priority standby
+重试	Retry
+锁定位置	Lock position
+防止拖动改变胶囊位置	Prevent dragging from moving the pill
+默认启动视图	Default view
+鼠标停留在进程表格上时锁定行顺序，防止误点	Freeze row order while the pointer rests on the process table
+ · 到期自动卸载	 · auto-unload at expiry
+AI 模型	AI models
+GPU 功耗	GPU power
+停止	Stop
+功耗	Power
+卸载	Unload
+可分配	Available
+启动本地模型后，这里会按项目显示 GPU 占用	GPU usage will appear here once a local model starts
+在推理服务卡片中查看	See the runtime cards
+已挂载	Mounted
+推理服务	Runtimes
+无功率传感器	No power sensor
+无显存数据	No VRAM data
+显存	VRAM
+显存偏高	VRAM high
+显存充足	VRAM OK
+显存占用	VRAM usage
+显存未知	VRAM unknown
+显存紧张	VRAM tight
+暂停	Pause
+未发现本地模型服务	No local model runtime found
+本地推理服务的显存、功耗与吞吐 · 曲线记录最近 3 分钟	VRAM, power and throughput · 3-minute history
+模型吞吐	Model throughput
+正在扫描本地模型服务…	Scanning local model runtimes…
+确认	Confirm
+结束	End
+运行中	Running
+项目	Projects
+项目显存归属	Project VRAM attribution
+中	Medium
+低	Low
+高	High
+启动影响	Impact
+启动目录	Startup folder
+命令行 / 路径	Command / path
+应用	App
+来源	Source
+状态	Status
+ · 可用 	 · available 
+ · 可用: 	 · available: 
+ · 提交上限 	 · commit limit 
+ · 系统缓存: 	 · system cache: 
+0 个	0
+60 秒内 GPU 最忙引擎利用率	Busiest GPU engine utilization · last 60 s
+60 秒内实时吞吐（实线下载↓ · 虚线上传↑）	Live throughput · last 60 s (solid download↓ · dashed upload↑)
+60 秒内总体利用率（虚线为内核态时间）	Overall utilization · last 60 s (dashed kernel time)
+60 秒内物理内存使用率	Physical memory usage · last 60 s
+60 秒内读写总吞吐	Total disk throughput · last 60 s
+60 秒物理内存实时采样	Physical memory sampling · 60 s
+60s 均值	60 s average
+60s 峰值	60 s peak
+DXGI 1.6 + PDH 引擎采样 · 3D / Copy / Video Decode / DirectX 12	DXGI 1.6 + PDH engine sampling · 3D / Copy / Video Decode / DirectX 12
+GPU · 未检测到独立适配器	GPU · no discrete adapter
+上传速率 (↑)	Upload (↑)
+下载速率 (↓)	Download (↓)
+专用显存	Dedicated VRAM
+使用中	In use
+使用中 	In use 
+使用中(未压缩): 	In use (uncompressed): 
+使用中: 	In use: 
+全部活动网卡	All active adapters
+全部磁盘	All disks
+全部网卡	All adapters
+共享显存	Shared VRAM
+内核态 / 用户态	Kernel / user
+写入速率	Write rate
+分页 / 非分页池	Paged / non-paged pool
+初始化中	Initializing
+刷新 DNS	Flush DNS
+历史记录	History
+句柄总数	Total handles
+可用内存	Available memory
+处理器拓扑	Processor topology
+备用列表缓存	Standby cache
+完全空闲	Fully idle
+已压缩	Compressed
+已压缩内存: 	Compressed: 
+已提交	Committed
+已断开	Disconnected
+引擎峰值	Engine peak
+当前估算频率	Estimated frequency
+当前利用率	Current utilization
+待采样	Waiting for sample
+总体利用率	Overall utilization
+总吞吐	Total throughput
+所选网卡已断开	Selected adapter disconnected
+指令集架构	Architecture
+支持多盘独立吞吐统计	Per-disk throughput supported
+无独立 GPU	No discrete GPU
+最大 100%	Max 100%
+最忙引擎	Busiest engine
+最近 60 秒	Last 60 s
+最近 60 秒 · 每秒刷新	Last 60 s · refreshed every second
+最近 60 秒利用率	Utilization · last 60 s
+未启用	Disabled
+未采集	Not sampled
+本机监听端点	Local listening endpoints
+核心温度	Core temperature
+正在采集处理器信息...	Collecting processor info...
+正常运行时间	Uptime
+活动时间	Active time
+活跃使用	Active use
+物理内存 = 使用中（含已压缩）+ 可用；系统缓存与两者重叠，不单独占一段	Physical memory = in use (incl. compressed) + available; system cache overlaps both
+物理磁盘 · 全部磁盘总吞吐	Physical disks · total throughput
+物理磁盘总吞吐	Total disk throughput
+硬件资源	Hardware
+等待处理器采样…	Waiting for processor sample…
+采集失败	Sampling failed
+链接速度	Link speed
+设备数量	Devices
+读取速率	Read rate
+进程 / 线程	Processes / threads
+逻辑处理器	Logical processors
+逻辑处理器 · 待采样	Logical processors · waiting for sample
+全部	All
+后台	Background
+系统应用	System
+高占用	High usage
+名称	Name
+用户	User
+线程	Threads
+端口	Port
+CPU 调度优先级	CPU priority
+磁盘速率	Disk rate
+网络速率	Net rate
+项	items
+项（含组）	items (with groups)
+结束任务	End task
+修剪内存	Trim working set
+一键修剪内存	Trim working sets
+挂起	Suspend
+效率模式	Efficiency mode
+定位进程	Locate process
+打开文件所在位置	Open file location
+复制	Copy
+复制命令行	Copy command line
+复制 SHA-256	Copy SHA-256
+复制名称	Copy name
+复制 PID	Copy PID
+复制整行详情	Copy row details
+检查器	Inspector
+查看详情	Details
+查看线程与句柄	Threads & handles
+正常	Normal
+已响应	Responding
+无响应	Not responding
+已挂起	Suspended
+未知	Unknown
+正在读取进程信息…	Reading process info…
+路径异常	Path anomaly
+需管理员	Admin required
+提权	Elevate
+请在左侧选择一个可见进程	Select a visible process
+仅显示异常进程	Only anomalous processes
+✓ 仅显示异常进程	✓ Only anomalous processes
+已冻结	Frozen
+实时	Live
+导出当前页为 CSV…	Export current page as CSV…
+高于正常	Above normal
+低于正常	Below normal
+已签名	Signed
+未签名	Unsigned
+已签名 (可信)	Signed (trusted)
+签名无效	Invalid signature
+校验中	Verifying
+校验中…	Verifying…
+概览	Overview
+模块	Modules
+父子进程树	Process tree
+异常	Anomaly
+效率	Efficiency
+查看进程	View process
+运行时长	Uptime
+会话	Session
+架构	Architecture
+线程 / 句柄	Threads / handles
+分页池	Paged pool
+非分页池	Non-paged pool
+硬页错误	Hard faults
+上下文切换	Context switches
+私有工作集 / 提交	Private working set / commit
+累计 I/O 读 / 写	Total I/O read / write
+能耗评估	Power estimate
+功耗影响	Power impact
+发布者与签名	Publisher & signature
+可执行文件路径	Executable path
+命令行	Command line
+文件版本	File version
+关闭 Velt	Close Velvet Light
+取消	Cancel
+确定	OK
+确认删除	Delete
+确认结束进程	End process
+确认结束进程树	End process tree
+性能与调度	Performance & scheduling
+完成	Done
+恢复默认	Reset
+保持显示	Keep visible
+该树内的程序会退出，未保存的工作将丢失。	Programs in this tree will exit; unsaved work will be lost.
+进程及其全部连接将关闭，未保存的工作会丢失。	The process and its connections will close; unsaved work will be lost.
+进程受保护或实例未确认	Process is protected or the instance is unconfirmed
+运行新任务	Run new task
+前一行	Previous row
+双击	Double-click
+详情 F8	Details F8
+结束占用进程…	End occupying process…
+复制文件路径	Copy file path
+复制完整行详情	Copy row details
+复制命令	Copy command
+复制本地地址	Copy local address
+禁用启动项	Disable startup item
+启用启动项	Enable startup item
+删除启动项	Delete startup item
+确认删除启动项	Delete startup item
+仅支持禁用	Disable only

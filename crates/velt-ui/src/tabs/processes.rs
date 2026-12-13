@@ -1157,8 +1157,19 @@ impl VeltUi {
                 .iter()
                 .filter(|i| i.category_header.is_none() && !i.is_group_child)
                 .count();
-            let unit = if is_pro { "项" } else { "项（含组）" };
-            format_text(&mut label_buf, format_args!("名称 · 匹配 {shown} {unit}"))
+            let en = crate::i18n::language() == crate::i18n::Language::En;
+            let unit = if is_pro {
+                if en { "items" } else { "项" }
+            } else if en {
+                "items (with groups)"
+            } else {
+                "项（含组）"
+            };
+            if en {
+                format_text(&mut label_buf, format_args!("Name · {shown} {unit}"))
+            } else {
+                format_text(&mut label_buf, format_args!("名称 · 匹配 {shown} {unit}"))
+            }
         };
         self.draw_sortable_col_header(
             state,

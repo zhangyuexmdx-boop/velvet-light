@@ -282,6 +282,8 @@ pub struct VeltSettings {
     pub always_on_top: bool,
     /// Only a normal interactive cold start may request the Windows elevation prompt.
     pub default_tab: u8,
+    /// 0 = English, 1 = Chinese.
+    pub language: u8,
     pub tray_icon_style: TrayIconStyle,
     pub font_scale_pct: u8,
     pub sample_interval_ms: u64,
@@ -332,6 +334,7 @@ impl Default for VeltSettings {
             hunter_hotkey: None,
             always_on_top: false,
             default_tab: 0,
+            language: 0,
             tray_icon_style: TrayIconStyle::Sparkline,
             font_scale_pct: 100,
             sample_interval_ms: 1000,
@@ -588,7 +591,7 @@ pub(crate) fn serialize_settings(s: &VeltSettings) -> String {
         Str(&'a str),
     }
     let t = s.mem_clean_targets;
-    let fields: [(&str, Val<'_>); 50] = [
+    let fields: [(&str, Val<'_>); 51] = [
         (
             "auto_clean_mem_threshold",
             Val::OptU64(s.auto_clean_mem_threshold.map(u64::from)),
@@ -671,6 +674,7 @@ pub(crate) fn serialize_settings(s: &VeltSettings) -> String {
         ),
         ("always_on_top", Val::Bool(s.always_on_top)),
         ("default_tab", Val::U64(s.default_tab as u64)),
+        ("language", Val::U64(s.language as u64)),
         ("tray_icon_style", Val::Str(s.tray_icon_style.as_str())),
         ("font_scale_pct", Val::U64(s.font_scale_pct as u64)),
         ("sample_interval_ms", Val::U64(s.sample_interval_ms)),
@@ -931,9 +935,10 @@ pub(crate) fn parse_settings(content: &str) -> VeltSettings {
     for (k, slot) in bool_fields {
         *slot = extract_bool(content, k, *slot);
     }
-    let bounded_u8: [(&str, &mut u8, u8); 2] = [
+    let bounded_u8: [(&str, &mut u8, u8); 3] = [
         ("floating_pill_style", &mut s.floating_pill_style, 3),
         ("default_tab", &mut s.default_tab, 7),
+        ("language", &mut s.language, 1),
     ];
     for (k, slot, max) in bounded_u8 {
         if let Some(v) = extract_u64(content, k).and_then(|v| u8::try_from(v).ok())
@@ -1236,6 +1241,7 @@ mod tests {
             hunter_hotkey: HotkeyConfig::new(6, 0x48),
             always_on_top: true,
             default_tab: 7,
+            language: 1,
             tray_icon_style: TrayIconStyle::Number,
             font_scale_pct: 110,
             sample_interval_ms: 500,
@@ -1358,6 +1364,7 @@ mod tests {
             hunter_hotkey: None,
             always_on_top: true,
             default_tab: 7,
+            language: 1,
             tray_icon_style: TrayIconStyle::Sparkline,
             font_scale_pct: 95,
             sample_interval_ms: 2000,
