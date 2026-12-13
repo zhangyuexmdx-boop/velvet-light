@@ -79,6 +79,14 @@ Velvet Light does not include an installer, updater, system tray icon, global ho
 service control, file-lock inspection, or port tooling. It sends no telemetry; local AI monitoring
 talks only to loopback endpoints already running on the machine.
 
+## Origin
+
+Velvet Light is derived from the original [Velt](https://github.com/XingLingQAQ/Velt) project by
+XingLingQAQ, which established the native Direct2D task-manager foundation. The upstream project is
+MIT licensed; this release keeps that license and narrows the product to processes, performance,
+local AI model monitoring, startup items and a single settings page. The upstream repository is
+also forked under this account as a visible reference.
+
 ## License
 
 [MIT](LICENSE)

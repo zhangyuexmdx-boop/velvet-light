@@ -126,7 +126,7 @@ const fn accent_palette(accent: AccentColor) -> (D2D1_COLOR_F, D2D1_COLOR_F, D2D
         AccentColor::Multi => (rgb(0x3a6898), rgb(0xffffff), rgba(0x3a6898, 0.10)),
         AccentColor::Violet => (rgb(0x7c3aed), rgb(0xffffff), rgba(0x7c3aed, 0.12)),
         AccentColor::Custom => (rgb(0x2563eb), rgb(0xffffff), rgba(0x2563eb, 0.12)),
-        AccentColor::Amethyst => (rgb(0x6a52a0), rgb(0xffffff), rgba(0x8b6fd0, 0.15)),
+        AccentColor::Amethyst => (rgb(0x5b4b8a), rgb(0xffffff), rgba(0x5b4b8a, 0.15)),
     }
 }
 
@@ -289,16 +289,16 @@ impl Theme {
         let accent_inv = foreground(accent);
         let mist = accent_color == AccentColor::Amethyst && custom_accent_hex.is_none();
         let (accent_fill_a, accent_fill_b, accent_ink) = if mist {
-            (rgb(0xdfd3f7), rgb(0xe8d6e6), rgb(0x3a2f52))
+            (rgb(0xe3dcf4), rgb(0xede3ee), rgb(0x332a4d))
         } else {
             (accent, accent, accent_inv)
         };
         let (accent_deep, nav_wash_a, nav_wash_b, accent_glow) = if mist {
             (
-                rgb(0x5d4c83),
-                rgba(0xdfd3f7, 0.48),
-                rgba(0xe8d6e6, 0.26),
-                rgba(0xcbb5e6, 0.18),
+                rgb(0x4c3e75),
+                rgba(0xe3dcf4, 0.48),
+                rgba(0xede3ee, 0.26),
+                rgba(0xc6b4e2, 0.18),
             )
         } else {
             (accent, accent_soft, accent_soft, accent_soft)
@@ -306,20 +306,20 @@ impl Theme {
         let mut theme = Self {
             accent_color,
             custom_accent_hex,
-            surface: rgb(0xf7f4fb),
-            sidebar: rgb(0xf3edfa),
-            panel: rgb(0xfefdff),
-            subtle: rgb(0xf3eff8),
-            track: rgb(0xece7f5),
-            hover: rgb(0xf8f4fd),
-            selected: rgb(0xeee8f8),
-            nav_active: rgb(0xe9e2f6),
-            border: rgba(0x342c4a, 0.08),
-            border_strong: rgba(0x342c4a, 0.14),
-            text_1: rgb(0x26232e),
-            text_2: rgb(0x5b5568),
-            text_3: rgb(0x666073),
-            ink: rgb(0x1b1824),
+            surface: rgb(0xfaf9fe),
+            sidebar: rgb(0xf6f3fc),
+            panel: rgb(0xfffefe),
+            subtle: rgb(0xf2eef9),
+            track: rgb(0xece6f3),
+            hover: rgb(0xf8f5fd),
+            selected: rgb(0xece6f5),
+            nav_active: rgb(0xe5def2),
+            border: rgba(0x2e2644, 0.09),
+            border_strong: rgba(0x2e2644, 0.14),
+            text_1: rgb(0x252130),
+            text_2: rgb(0x5a5468),
+            text_3: rgb(0x665f74),
+            ink: rgb(0x1e1a28),
             ink_inv: rgb(0xffffff),
             accent,
             focus: accent,
@@ -333,10 +333,10 @@ impl Theme {
             nav_wash_a,
             nav_wash_b,
             accent_glow,
-            bg_top: rgb(0xfbfafd),
-            bg_bottom: rgb(0xf2edf9),
-            sidebar_top: rgb(0xf6f1fc),
-            sidebar_bottom: rgb(0xefe8f7),
+            bg_top: rgb(0xfaf9fe),
+            bg_bottom: rgb(0xf1eef9),
+            sidebar_top: rgb(0xf6f3fc),
+            sidebar_bottom: rgb(0xefeaf7),
             success: rgb(0x4e9a72),
             amber: rgb(0xb98548),
             danger: rgb(0xbf6262),
@@ -425,7 +425,7 @@ mod tests {
         let t = Theme::light();
         assert_eq!(t.accent_color, AccentColor::Amethyst);
         assert!(contrast(t.text_1, t.panel) >= 10.0);
-        assert_eq!(t.accent_fill_a.r, 0xdf as f32 / 255.0);
+        assert_eq!(t.accent_fill_a.r, 0xe3 as f32 / 255.0);
         assert!(contrast(t.accent_ink, t.accent_fill_b) >= 4.5);
     }
 
