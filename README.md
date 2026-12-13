@@ -93,11 +93,8 @@ it immediately afterwards. Values are medians.
 | Idle private memory (6 s) | 137.1 MB | 104.3 MB | 24% lower |
 | Idle CPU, 6 s mean on 36 logical cores | 0.09% | 0.01% | 89% lower |
 
-These numbers describe the measured idle state on this machine, not a cold-boot benchmark.
-
-The grouped table projection was also benchmarked on a synthetic 2,000-process / 200-group
-snapshot: the per-rebuild cost dropped from 5.31 ms to 3.49 ms after replacing per-row Unicode
-lowercase allocations with borrowed case-folded keys and a fast non-cryptographic hasher (−34%).
+These numbers describe the measured idle state on this machine; launch timing uses a warm file
+cache rather than a cold boot.
 
 ## Scope
 
