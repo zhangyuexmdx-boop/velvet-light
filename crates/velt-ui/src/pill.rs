@@ -142,7 +142,7 @@ pub fn pill_dimensions(
                 (cfg.metrics.has(METRIC_CPU), 66.0),
                 (cfg.metrics.has(METRIC_MEM), 66.0),
                 (cfg.metrics.has(METRIC_NET), 78.0),
-                (show_gpu, 104.0),
+                (show_gpu, 112.0),
                 (show_npu, 44.0),
                 (show_disk, 52.0),
                 (show_temp, 42.0),
@@ -167,7 +167,7 @@ pub fn pill_dimensions(
                 (cfg.metrics.has(METRIC_CPU), 46.0),
                 (cfg.metrics.has(METRIC_MEM), 46.0),
                 (cfg.metrics.has(METRIC_NET), 104.0),
-                (show_gpu, 120.0),
+                (show_gpu, 136.0),
                 (show_npu, 46.0),
                 (show_disk, 46.0),
                 (show_temp, 38.0),
@@ -449,7 +449,7 @@ pub fn draw_floating_pill_widget(
                 }
                 painter.draw_text(
                     "GPU",
-                    Rect::new(x, oy + 5.0, 100.0, 14.0),
+                    Rect::new(x, oy + 5.0, 108.0, 14.0),
                     FontStyle::Small,
                     TextAlign::Left,
                     &t.text_3,
@@ -470,12 +470,12 @@ pub fn draw_floating_pill_widget(
                 );
                 painter.draw_text(
                     text_buf,
-                    Rect::new(x + 28.0, oy + 19.0, 74.0, 16.0),
+                    Rect::new(x + 28.0, oy + 19.0, 82.0, 16.0),
                     FontStyle::SmallMono,
                     TextAlign::Right,
                     &t.text_3,
                 );
-                x += 104.0;
+                x += 112.0;
                 first = false;
             }
             if cfg.metrics.has(METRIC_NPU) {
@@ -671,7 +671,7 @@ pub fn draw_floating_pill_widget(
                 );
                 painter.draw_text(
                     net,
-                    Rect::new(ox + 10.0, foot_y + 5.0, w - 172.0, 18.0),
+                    Rect::new(ox + 10.0, foot_y + 5.0, w - 192.0, 18.0),
                     FontStyle::SmallMono,
                     TextAlign::Left,
                     &t.text_2,
@@ -693,7 +693,7 @@ pub fn draw_floating_pill_widget(
                 );
                 painter.draw_text(
                     text_buf,
-                    Rect::new(ox + w - 156.0, foot_y + 5.0, 150.0, 18.0),
+                    Rect::new(ox + w - 176.0, foot_y + 5.0, 170.0, 18.0),
                     FontStyle::SmallMono,
                     TextAlign::Right,
                     &t.text_1,
@@ -778,12 +778,12 @@ pub fn draw_floating_pill_widget(
                 );
                 painter.draw_text(
                     text_buf,
-                    Rect::new(x, oy, 118.0, h - 2.0),
+                    Rect::new(x, oy, 134.0, h - 2.0),
                     FontStyle::SmallMono,
                     TextAlign::Left,
                     &t.text_2,
                 );
-                x += 120.0;
+                x += 136.0;
                 first = false;
             }
             if cfg.metrics.has(METRIC_NPU) {
@@ -925,7 +925,7 @@ pub fn draw_floating_pill_widget(
                 );
                 painter.draw_text(
                     text_buf,
-                    Rect::new(left_cx - 72.0, oy + 96.0, 144.0, 15.0),
+                    Rect::new(left_cx - 85.0, oy + 96.0, 170.0, 15.0),
                     FontStyle::SmallMono,
                     TextAlign::Center,
                     &t.text_3,
