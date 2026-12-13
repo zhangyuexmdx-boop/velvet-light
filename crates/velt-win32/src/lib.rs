@@ -15,10 +15,9 @@ pub use hotkey::{
 mod pill;
 mod popup_menu;
 pub use pill::{
-    PillHandler, apply_pill_region, create_pill_window, destroy_pill_window,
-    is_foreground_fullscreen, resize_pill_window, set_pill_click_through, set_pill_opacity,
-    set_pill_visible, sync_floating_pill_position, sync_pill_exact_rect,
-    toggle_main_window_visibility,
+    PillHandler, create_pill_window, destroy_pill_window, is_foreground_fullscreen,
+    resize_pill_window, set_pill_click_through, set_pill_opacity, set_pill_visible,
+    sync_floating_pill_position, sync_pill_exact_rect, toggle_main_window_visibility,
 };
 pub use popup_menu::{PopupMenuHandler, show_popup_menu, show_tray_popup_menu};
 use velt_core::{Fixed, HotkeyConfig, to_wide_null as to_wide};

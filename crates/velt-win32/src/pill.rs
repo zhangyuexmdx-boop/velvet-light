@@ -4,15 +4,14 @@ use std::cell::{Cell, RefCell};
 use std::ffi::c_void;
 use std::rc::Rc;
 
-use windows::Win32::Foundation::{COLORREF, HWND, LPARAM, LRESULT, POINT, RECT, WPARAM};
+use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, POINT, RECT, WPARAM};
 use windows::Win32::Graphics::Dwm::{
     DWM_WINDOW_CORNER_PREFERENCE, DWMWA_BORDER_COLOR, DWMWA_COLOR_NONE,
     DWMWA_WINDOW_CORNER_PREFERENCE, DWMWCP_DONOTROUND, DwmSetWindowAttribute,
 };
 use windows::Win32::Graphics::Gdi::{
-    BeginPaint, CreateRoundRectRgn, DeleteObject, EndPaint, GetMonitorInfoW, HRGN,
-    MONITOR_DEFAULTTONEAREST, MONITORINFO, MonitorFromPoint, MonitorFromRect, MonitorFromWindow,
-    PAINTSTRUCT, SetWindowRgn,
+    BeginPaint, EndPaint, GetMonitorInfoW, MONITOR_DEFAULTTONEAREST, MONITORINFO, MonitorFromPoint,
+    MonitorFromRect, MonitorFromWindow, PAINTSTRUCT,
 };
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::UI::HiDpi::GetDpiForWindow;
@@ -23,13 +22,12 @@ use windows::Win32::UI::WindowsAndMessaging::{
     CREATESTRUCTW, CS_DBLCLKS, CS_HREDRAW, CS_VREDRAW, CreateWindowExW, DefWindowProcW,
     DestroyWindow, GWL_EXSTYLE, GWLP_USERDATA, GetClientRect, GetCursorPos, GetForegroundWindow,
     GetShellWindow, GetWindowLongPtrW, GetWindowRect, HWND_TOPMOST, IDC_ARROW, IsIconic,
-    IsWindowVisible, LWA_ALPHA, LoadCursorW, SIZE_MINIMIZED, SW_HIDE, SW_SHOWNOACTIVATE,
-    SWP_FRAMECHANGED, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SWP_NOZORDER,
-    SetLayeredWindowAttributes, SetWindowLongPtrW, SetWindowPos, ShowWindow, WM_CANCELMODE,
-    WM_CAPTURECHANGED, WM_CREATE, WM_DESTROY, WM_DISPLAYCHANGE, WM_DPICHANGED, WM_ERASEBKGND,
-    WM_LBUTTONDBLCLK, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEMOVE, WM_PAINT, WM_RBUTTONUP,
-    WM_SETTINGCHANGE, WM_SIZE, WNDCLASSEXW, WS_CLIPCHILDREN, WS_EX_LAYERED, WS_EX_NOACTIVATE,
-    WS_EX_TOOLWINDOW, WS_EX_TOPMOST, WS_EX_TRANSPARENT, WS_POPUP,
+    IsWindowVisible, LoadCursorW, SIZE_MINIMIZED, SW_HIDE, SW_SHOWNOACTIVATE, SWP_FRAMECHANGED,
+    SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SWP_NOZORDER, SetWindowLongPtrW, SetWindowPos,
+    ShowWindow, WM_CANCELMODE, WM_CAPTURECHANGED, WM_CREATE, WM_DESTROY, WM_DISPLAYCHANGE,
+    WM_DPICHANGED, WM_ERASEBKGND, WM_LBUTTONDBLCLK, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEMOVE,
+    WM_PAINT, WM_RBUTTONUP, WM_SETTINGCHANGE, WM_SIZE, WNDCLASSEXW, WS_CLIPCHILDREN, WS_EX_LAYERED,
+    WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW, WS_EX_TOPMOST, WS_EX_TRANSPARENT, WS_POPUP,
 };
 use windows_core::{PCWSTR, w};
 
@@ -223,74 +221,13 @@ pub fn create_pill_window<P: PillHandler>(
             &no_border as *const _ as *const c_void,
             size_of::<u32>() as u32,
         );
-        apply_pill_region(hwnd, width, height, height / 2);
-
         Ok(hwnd)
     }
 }
 
-thread_local! {
-    static PILL_REGION_CACHE: RefCell<Vec<(isize, i32, i32, i32)>> = const { RefCell::new(Vec::new()) };
-}
-
-pub fn apply_pill_region(hwnd: HWND, width: i32, height: i32, radius_px: i32) {
-    // SAFETY: Queries actual window rect via GetWindowRect and transfers HRGN ownership to SetWindowRgn.
-    unsafe {
-        let mut rc = RECT::default();
-        let (w, h) = if GetWindowRect(hwnd, &mut rc).is_ok()
-            && (rc.right - rc.left) > 0
-            && (rc.bottom - rc.top) > 0
-        {
-            (rc.right - rc.left, rc.bottom - rc.top)
-        } else {
-            (width, height)
-        };
-        if w <= 0 || h <= 0 {
-            return;
-        }
-        let d = if radius_px <= 0 {
-            0
-        } else {
-            (radius_px * 2).min(h.max(2))
-        };
-        let key = (hwnd.0 as isize, w, h, d);
-        let unchanged = PILL_REGION_CACHE.with(|cache| cache.borrow().contains(&key));
-        if unchanged {
-            return;
-        }
-        let applied = if d == 0 {
-            SetWindowRgn(hwnd, None, true) != 0
-        } else {
-            let rgn: HRGN = CreateRoundRectRgn(0, 0, w + 1, h + 1, d, d);
-            if rgn.is_invalid() {
-                false
-            } else if SetWindowRgn(hwnd, Some(rgn), true) == 0 {
-                let _ = DeleteObject(rgn.into());
-                false
-            } else {
-                true
-            }
-        };
-        if applied {
-            PILL_REGION_CACHE.with(|cache| {
-                let mut cache = cache.borrow_mut();
-                if let Some(slot) = cache.iter_mut().find(|entry| entry.0 == key.0) {
-                    *slot = key;
-                } else {
-                    cache.push(key);
-                }
-            });
-        }
-    }
-}
-
-pub fn set_pill_opacity(hwnd: HWND, opacity_pct: u8) {
-    let pct = opacity_pct.clamp(40, 100);
-    let alpha = ((pct as u32 * 255) / 100) as u8;
-    // SAFETY: hwnd is created with WS_EX_LAYERED; LWA_ALPHA updates window alpha cleanly.
-    unsafe {
-        let _ = SetLayeredWindowAttributes(hwnd, COLORREF(0), alpha, LWA_ALPHA);
-    }
+pub fn set_pill_opacity(hwnd: HWND, _opacity_pct: u8) {
+    // Per-pixel alpha is applied by UpdateLayeredWindow; a repaint picks up the new value.
+    super::invalidate(hwnd);
 }
 
 pub fn set_pill_click_through(hwnd: HWND, click_through: bool) {
@@ -331,11 +268,6 @@ pub fn set_pill_visible(hwnd: HWND, visible: bool) {
 }
 
 pub fn destroy_pill_window(hwnd: HWND) {
-    PILL_REGION_CACHE.with(|cache| {
-        cache
-            .borrow_mut()
-            .retain(|entry| entry.0 != hwnd.0 as isize);
-    });
     // SAFETY: hwnd is checked non-invalid and destroyed on its owning UI thread.
     unsafe {
         if !hwnd.is_invalid() {

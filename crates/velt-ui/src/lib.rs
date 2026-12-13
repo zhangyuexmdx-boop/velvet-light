@@ -3993,28 +3993,37 @@ impl VeltUi {
             464.0 * ls,
             464.0 * ls,
         );
-        self.painter
-            .fill_rounded_rect(logo_box, 120.0 * ls, &t.surface);
+        self.painter.fill_rounded_rect_gradient(
+            logo_box,
+            120.0 * ls,
+            &t.accent_fill_a,
+            &t.accent_fill_b,
+        );
         self.painter.stroke_rounded_rect(
             logo_box,
             120.0 * ls,
             (16.0 * ls).max(0.75),
-            &t.border_strong,
+            &fade_color(t.accent_deep, 0.34),
         );
-        let bar_ink_hi = fade_color(t.text_1, 0.86);
-        let bar_ink_lo = fade_color(t.text_1, 0.62);
-        for (bx, by, bw, bh, col) in [
-            (128.0, 218.0, 46.0, 96.0, bar_ink_hi),
-            (198.0, 114.0, 46.0, 284.0, t.accent),
-            (268.0, 176.0, 46.0, 176.0, bar_ink_hi),
-            (338.0, 226.0, 46.0, 76.0, bar_ink_lo),
-        ] {
-            self.painter.fill_rounded_rect(
-                Rect::new(logo_x + bx * ls, logo_y + by * ls, bw * ls, bh * ls),
-                23.0 * ls,
-                &col,
-            );
+        let mark = |bx: f32, by: f32| Rect::new(logo_x + bx * ls, logo_y + by * ls, 0.0, 0.0);
+        let v_left = mark(150.0, 160.0);
+        let v_bottom = mark(256.0, 352.0);
+        let v_right = mark(362.0, 160.0);
+        let stroke = (46.0 * ls).max(1.6);
+        for (a, b) in [(v_left, v_bottom), (v_bottom, v_right)] {
+            self.painter
+                .draw_line(a.x, a.y, b.x, b.y, stroke, &t.accent_deep);
         }
+        for point in [v_left, v_bottom, v_right] {
+            self.painter
+                .fill_circle(point.x, point.y, stroke * 0.5, &t.accent_deep);
+        }
+        self.painter.fill_circle(
+            logo_x + 380.0 * ls,
+            logo_y + 148.0 * ls,
+            (24.0 * ls).max(0.9),
+            &fade_color(t.accent_deep, 0.55),
+        );
         self.painter.draw_text(
             "Velvet Light",
             Rect::new(r.x + 40.0, r.y + 9.0, r.w - 48.0, 26.0),

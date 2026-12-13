@@ -1,34 +1,33 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" fill="none">
   <defs>
-    <linearGradient id="ceramicBg" x1="256" y1="24" x2="256" y2="488" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#FFFFFF"/>
-      <stop offset="68%" stop-color="#F8F9FB"/>
-      <stop offset="100%" stop-color="#EEF0F4"/>
+    <linearGradient id="mistTile" x1="256" y1="24" x2="256" y2="488" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FCFAFF"/>
+      <stop offset="62%" stop-color="#F4EDFB"/>
+      <stop offset="100%" stop-color="#EDE4F7"/>
     </linearGradient>
-    <linearGradient id="ceramicRim" x1="256" y1="24" x2="256" y2="488" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#E8EBF0"/>
-      <stop offset="100%" stop-color="#D4D8E1"/>
+    <linearGradient id="velvetRim" x1="256" y1="24" x2="256" y2="488" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E4D6F3"/>
+      <stop offset="100%" stop-color="#D3BFEA"/>
     </linearGradient>
-    <linearGradient id="inkBar" x1="256" y1="120" x2="256" y2="392" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#1E2026"/>
-      <stop offset="100%" stop-color="#0E1014"/>
+    <linearGradient id="strokeLeft" x1="176" y1="150" x2="256" y2="352" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6E57A3"/>
+      <stop offset="100%" stop-color="#5D4C83"/>
     </linearGradient>
-    <linearGradient id="peakBar" x1="220" y1="116" x2="220" y2="396" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#3B82F6"/>
-      <stop offset="55%" stop-color="#2563EB"/>
-      <stop offset="100%" stop-color="#1D4ED8"/>
+    <linearGradient id="strokeRight" x1="336" y1="150" x2="256" y2="352" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#8A6CC0"/>
+      <stop offset="100%" stop-color="#7158A6"/>
     </linearGradient>
-    <radialGradient id="peakGlow" cx="221" cy="256" r="118" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#3B82F6" stop-opacity="0.16"/>
-      <stop offset="100%" stop-color="#3B82F6" stop-opacity="0"/>
+    <radialGradient id="halo" cx="256" cy="266" r="160" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#B79ADF" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#B79ADF" stop-opacity="0"/>
     </radialGradient>
   </defs>
-  <rect x="24" y="24" width="464" height="464" rx="112" fill="url(#ceramicBg)"/>
-  <rect x="26" y="26" width="460" height="460" rx="110" stroke="url(#ceramicRim)" stroke-width="4"/>
-  <circle cx="256" cy="256" r="176" stroke="#E5E8EE" stroke-width="1.5" stroke-dasharray="4 8"/>
-  <circle cx="221" cy="256" r="118" fill="url(#peakGlow)"/>
-  <rect x="129" y="218" width="44" height="96" rx="22" fill="url(#inkBar)"/>
-  <rect x="199" y="116" width="44" height="280" rx="22" fill="url(#peakBar)"/>
-  <rect x="269" y="176" width="44" height="176" rx="22" fill="url(#inkBar)"/>
-  <rect x="339" y="226" width="44" height="76" rx="22" fill="url(#inkBar)" fill-opacity="0.82"/>
+  <rect x="24" y="24" width="464" height="464" rx="112" fill="url(#mistTile)"/>
+  <rect x="26" y="26" width="460" height="460" rx="110" stroke="url(#velvetRim)" stroke-width="4"/>
+  <circle cx="256" cy="266" r="160" fill="url(#halo)"/>
+  <path d="M176 150 L256 352 L336 150" stroke="url(#strokeLeft)" stroke-width="58" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M256 352 L336 150" stroke="url(#strokeRight)" stroke-width="58" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M193 176 L247 316" stroke="#CBB8EC" stroke-opacity="0.55" stroke-width="10" stroke-linecap="round"/>
+  <path d="M374 140 L380 160 L400 166 L380 172 L374 192 L368 172 L348 166 L368 160 Z" fill="#B79ADF" fill-opacity="0.9"/>
+  <circle cx="404" cy="190" r="5" fill="#B79ADF" fill-opacity="0.65"/>
 </svg>

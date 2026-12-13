@@ -214,14 +214,15 @@ fn resolve_pill_theme(base: &Theme, surface: PillSurface) -> Theme {
     }
 }
 
-fn draw_velt_four_bars(painter: &Painter, x: f32, cy: f32, color: &D2D1_COLOR_F) {
-    let heights = [4.0, 9.0, 6.0, 3.0];
-    for (i, h) in heights.into_iter().enumerate() {
-        painter.fill_rounded_rect(
-            Rect::new(x + i as f32 * 2.6, cy - h * 0.5, 1.8, h),
-            0.9,
-            color,
-        );
+fn draw_velt_mark(painter: &Painter, x: f32, cy: f32, color: &D2D1_COLOR_F) {
+    let left = (x + 1.4, cy - 4.4);
+    let bottom = (x + 5.0, cy + 4.4);
+    let right = (x + 8.6, cy - 4.4);
+    for (a, b) in [(left, bottom), (bottom, right)] {
+        painter.draw_line(a.0, a.1, b.0, b.1, 1.7, color);
+    }
+    for (px, py) in [left, bottom, right] {
+        painter.fill_circle(px, py, 0.85, color);
     }
 }
 
@@ -305,7 +306,7 @@ pub fn draw_floating_pill_widget(
             draw_grip_dots(painter, ox + 11.0, oy + h * 0.5, &t.text_3);
             let badge_r = Rect::new(ox + 19.0, oy + (h - 18.0) * 0.5, 18.0, 18.0);
             painter.fill_rounded_rect(badge_r, 9.0, &t.subtle);
-            draw_velt_four_bars(painter, badge_r.x + 4.5, badge_r.y + 9.0, &t.text_1);
+            draw_velt_mark(painter, badge_r.x + 4.5, badge_r.y + 9.0, &t.text_1);
 
             let mut x = ox + 43.0;
             let mut first = true;
@@ -529,7 +530,7 @@ pub fn draw_floating_pill_widget(
             draw_grip_dots(painter, ox + 12.0, oy + 18.0, &t.text_3);
             let badge_r = Rect::new(ox + 22.0, oy + 9.0, 18.0, 18.0);
             painter.fill_rounded_rect(badge_r, 6.0, &t.subtle);
-            draw_velt_four_bars(painter, badge_r.x + 4.5, badge_r.y + 9.0, &t.text_1);
+            draw_velt_mark(painter, badge_r.x + 4.5, badge_r.y + 9.0, &t.text_1);
             painter.draw_text(
                 "Velvet",
                 Rect::new(ox + 45.0, oy + 9.0, 54.0, 18.0),
@@ -996,11 +997,23 @@ impl FloatingPillView {
         (disp_cpu, disp_mem, cpu, mem)
     }
 
-    pub fn paint(&mut self, hwnd: HWND, cfg: &PillDisplayConfig, metrics: PillMetrics) {
+    pub fn paint(
+        &mut self,
+        hwnd: HWND,
+        cfg: &PillDisplayConfig,
+        metrics: PillMetrics,
+        opacity_pct: u8,
+    ) {
         let (disp_cpu, disp_mem, cpu, mem) = self.smooth_metrics(metrics.cpu_pct, metrics.mem_pct);
         self.pulse_phase = (self.pulse_phase + 0.22) % std::f32::consts::TAU;
         let t = resolve_pill_theme(&self.theme, cfg.surface);
-        if self.painter.begin(hwnd, t.panel).is_err() {
+        let clear = D2D1_COLOR_F {
+            r: 0.0,
+            g: 0.0,
+            b: 0.0,
+            a: 0.0,
+        };
+        if self.painter.begin_layered(hwnd, clear).is_err() {
             return;
         }
         let ideal = pill_dimensions(cfg, metrics.gpu_pct.is_some(), metrics.disk_pct.is_some());
@@ -1019,7 +1032,7 @@ impl FloatingPillView {
                 mem,
                 t.text_1,
             );
-            self.painter.end();
+            self.painter.end_layered(opacity_pct);
             return;
         }
 
@@ -1035,7 +1048,7 @@ impl FloatingPillView {
             self.hover,
             Some(&mut self.clean_btn_rect),
         );
-        self.painter.end();
+        self.painter.end_layered(opacity_pct);
     }
 }
 

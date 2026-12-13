@@ -39,7 +39,7 @@ use velt_ui::{ActiveTab, DoubleClickAction, FocusedInput, UiAction, VeltUi};
 use velt_win32::{
     CursorKind, PillHandler, PopupMenuHandler, SingleInstanceGuard, TrayMenuCmd, TrayMenuState,
     WindowBounds, WindowConfig, WindowHandler, acquire_single_instance_checked,
-    activate_existing_instance, apply_pill_region, close_and_wait_takeover, close_window,
+    activate_existing_instance, close_and_wait_takeover, close_window,
     copy_to_clipboard_if_current, create_pill_window, end_window_spy_instance_at_cursor,
     force_close_window, get_window_bounds, init_dpi_awareness, invalidate,
     is_foreground_fullscreen, is_shift_down, is_window_maximized, open_file_location,
@@ -319,31 +319,22 @@ fn sync_floating_pill_layout(shared: &Rc<RefCell<PillShared>>) {
     let fw = (fw_f * scale).round() as i32;
     let fh = (fh_f * scale).round() as i32;
     sync_floating_pill_position(ph, fw, fh, saved_pos);
-    apply_pill_region(ph, fw, fh, pill_radius_px(&cfg, fh, scale));
     set_pill_visible(ph, !hide_fs);
     if !hide_fs {
         invalidate(ph);
     }
 }
 
-fn pill_radius_px(cfg: &PillDisplayConfig, ph: i32, scale: f32) -> i32 {
-    match cfg.style {
-        PillStyle::Compact => ph / 2,
-        PillStyle::Card | PillStyle::Ring => (14.0 * scale).round() as i32,
-        PillStyle::Micro => (8.0 * scale).round() as i32,
-    }
-}
-
 struct AppPillHandler {
     shared: Rc<RefCell<PillShared>>,
     view: Option<FloatingPillView>,
-    last_dims: (i32, i32, i32),
+    last_dims: (i32, i32),
     role: PillRole,
 }
 
 impl PillHandler for AppPillHandler {
     fn on_pill_paint(&mut self, hwnd: HWND) {
-        let (cfg, theme, metrics) = {
+        let (cfg, theme, metrics, opacity) = {
             let st = self.shared.borrow();
             (
                 pill_cfg_from_settings(&st.settings),
@@ -360,6 +351,11 @@ impl PillHandler for AppPillHandler {
                     temp_celsius: st.temp_celsius,
                     cpu_spark: st.cpu_spark,
                 },
+                if self.role == PillRole::Floating {
+                    st.settings.floating_pill_opacity
+                } else {
+                    100
+                },
             )
         };
         let scale = window_scale(hwnd);
@@ -368,17 +364,15 @@ impl PillHandler for AppPillHandler {
                 pill_dimensions(&cfg, metrics.gpu_pct.is_some(), metrics.disk_pct.is_some());
             let pw = (lw * scale).round() as i32;
             let ph = (lh * scale).round() as i32;
-            let radius_px = pill_radius_px(&cfg, ph, scale);
-            if (pw, ph, radius_px) != self.last_dims {
-                self.last_dims = (pw, ph, radius_px);
+            if (pw, ph) != self.last_dims {
+                self.last_dims = (pw, ph);
                 resize_pill_window(hwnd, pw, ph);
-                apply_pill_region(hwnd, pw, ph, radius_px);
             }
         }
         if let Some(view) = &mut self.view {
             view.set_dpi((scale * 96.0).round() as u32);
             view.theme = theme;
-            view.paint(hwnd, &cfg, metrics);
+            view.paint(hwnd, &cfg, metrics, opacity);
         }
     }
 
@@ -1430,12 +1424,11 @@ impl VeltApp {
         let (lw, lh) = pill_dimensions(&cfg, has_gpu, has_disk);
         let w = (lw * scale).round() as i32;
         let h = (lh * scale).round() as i32;
-        let radius_px = pill_radius_px(&cfg, h, scale);
         let view = FloatingPillView::new(self.dpi, theme).ok()?;
         let handler = AppPillHandler {
             shared: self.pill_shared.clone(),
             view: Some(view),
-            last_dims: (w, h, radius_px),
+            last_dims: (w, h),
             role: PillRole::Floating,
         };
         let ph = create_pill_window(w, h, pos, opacity, handler).ok()?;

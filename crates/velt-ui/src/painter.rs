@@ -6,7 +6,7 @@ use std::collections::{HashMap, VecDeque};
 use std::rc::Rc;
 
 use velt_core::IconPixels;
-use windows::Win32::Foundation::{HWND, RECT};
+use windows::Win32::Foundation::{COLORREF, HWND, POINT, RECT, SIZE};
 use windows::Win32::Graphics::Direct2D::Common::{
     D2D_RECT_F, D2D_SIZE_F, D2D_SIZE_U, D2D1_ALPHA_MODE_PREMULTIPLIED, D2D1_COLOR_F,
     D2D1_FIGURE_BEGIN_FILLED, D2D1_FIGURE_BEGIN_HOLLOW, D2D1_FIGURE_END_CLOSED,
@@ -23,9 +23,9 @@ use windows::Win32::Graphics::Direct2D::{
     D2D1_RENDER_TARGET_PROPERTIES, D2D1_RENDER_TARGET_TYPE_HARDWARE,
     D2D1_RENDER_TARGET_TYPE_SOFTWARE, D2D1_ROUNDED_RECT, D2D1_STROKE_STYLE_PROPERTIES,
     D2D1_SWEEP_DIRECTION_CLOCKWISE, D2D1_SWEEP_DIRECTION_COUNTER_CLOCKWISE,
-    D2D1_TEXT_ANTIALIAS_MODE_CLEARTYPE, D2D1CreateFactory, ID2D1Bitmap, ID2D1Factory,
-    ID2D1GeometrySink, ID2D1HwndRenderTarget, ID2D1LinearGradientBrush, ID2D1PathGeometry,
-    ID2D1RenderTarget, ID2D1SolidColorBrush, ID2D1StrokeStyle,
+    D2D1_TEXT_ANTIALIAS_MODE_CLEARTYPE, D2D1_TEXT_ANTIALIAS_MODE_GRAYSCALE, D2D1CreateFactory,
+    ID2D1Bitmap, ID2D1Factory, ID2D1GeometrySink, ID2D1HwndRenderTarget, ID2D1LinearGradientBrush,
+    ID2D1PathGeometry, ID2D1RenderTarget, ID2D1SolidColorBrush, ID2D1StrokeStyle,
 };
 use windows::Win32::Graphics::DirectWrite::{
     DWRITE_FACTORY_TYPE_SHARED, DWRITE_FONT_STRETCH_NORMAL, DWRITE_FONT_STYLE_NORMAL,
@@ -38,8 +38,13 @@ use windows::Win32::Graphics::DirectWrite::{
     IDWriteTextLayout,
 };
 use windows::Win32::Graphics::Dxgi::Common::DXGI_FORMAT_B8G8R8A8_UNORM;
-use windows::Win32::UI::WindowsAndMessaging::GetClientRect;
-use windows_core::{BOOL, PCWSTR, w};
+use windows::Win32::Graphics::Gdi::{
+    AC_SRC_ALPHA, AC_SRC_OVER, BI_RGB, BITMAPINFO, BITMAPINFOHEADER, BLENDFUNCTION,
+    CreateCompatibleDC, CreateDIBSection, DIB_RGB_COLORS, DeleteDC, DeleteObject, GdiFlush,
+    HBITMAP, HDC, HGDIOBJ, SelectObject,
+};
+use windows::Win32::UI::WindowsAndMessaging::{GetClientRect, ULW_ALPHA, UpdateLayeredWindow};
+use windows_core::{BOOL, Interface, PCWSTR, w};
 use windows_numerics::{Matrix3x2, Vector2};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -348,12 +353,23 @@ struct VectorCanvas<'a> {
     round_style: Option<&'a ID2D1StrokeStyle>,
 }
 
+struct LayeredSurface {
+    hwnd: HWND,
+    hdc: HDC,
+    bitmap: HBITMAP,
+    old: HGDIOBJ,
+    width: u32,
+    height: u32,
+}
+
 pub struct Painter {
     charts: RefCell<Vec<Option<ChartGeometry>>>,
     pixel_size: (u32, u32),
     factory: ID2D1Factory,
     dwrite: IDWriteFactory,
-    target: Option<ID2D1HwndRenderTarget>,
+    target: Option<ID2D1RenderTarget>,
+    hwnd_target: Option<ID2D1HwndRenderTarget>,
+    layered: Option<LayeredSurface>,
     brush: Option<ID2D1SolidColorBrush>,
     gradients: RefCell<[Option<(u64, ID2D1LinearGradientBrush)>; 8]>,
     gradient_rr: Cell<usize>,
@@ -546,6 +562,8 @@ impl Painter {
                 factory,
                 dwrite,
                 target: None,
+                hwnd_target: None,
+                layered: None,
                 brush: None,
                 gradients: RefCell::new(std::array::from_fn(|_| None)),
                 gradient_rr: Cell::new(0),
@@ -707,13 +725,27 @@ impl Painter {
         }
         self.gradient_rr.set(0);
         self.target = None;
+        self.hwnd_target = None;
+        if let Some(surface) = self.layered.take() {
+            // SAFETY: The bitmap is selected into our private memory DC and both objects
+            // are owned by this painter; deselect before deleting.
+            unsafe {
+                let _ = SelectObject(surface.hdc, surface.old);
+                let _ = DeleteObject(surface.bitmap.into());
+                let _ = DeleteDC(surface.hdc);
+            }
+        }
     }
 
     pub fn set_dpi(&mut self, dpi: u32) {
         self.vector_icons.get_mut().clear();
         self.vector_icon_order.get_mut().clear();
         self.dpi = dpi.max(96);
-        if let Some(target) = &self.target {
+        if self.layered.is_some() {
+            self.discard_resources();
+            return;
+        }
+        if let Some(target) = &self.hwnd_target {
             // SAFETY: target is a live ID2D1HwndRenderTarget owned by self; dpi >= 96.
             unsafe {
                 target.SetDpi(self.dpi as f32, self.dpi as f32);
@@ -725,7 +757,7 @@ impl Painter {
         if width == 0 || height == 0 || self.pixel_size == (width, height) {
             return;
         }
-        if let Some(target) = &self.target {
+        if let Some(target) = &self.hwnd_target {
             self.pixel_size = (width, height);
             let size = D2D_SIZE_U { width, height };
             // SAFETY: target is a live ID2D1HwndRenderTarget and size is non-zero.
@@ -738,8 +770,11 @@ impl Painter {
     }
 
     pub fn ensure_target(&mut self, hwnd: HWND) -> windows_core::Result<()> {
-        if self.target.is_some() {
+        if self.hwnd_target.is_some() {
             return Ok(());
+        }
+        if self.layered.is_some() {
+            self.discard_resources();
         }
 
         let mut rc = RECT::default();
@@ -821,7 +856,8 @@ impl Painter {
         };
 
         self.pixel_size = (width, height);
-        self.target = Some(target);
+        self.target = Some(target.cast()?);
+        self.hwnd_target = Some(target);
         self.brush = Some(brush);
         self.backend = backend;
         Ok(())
@@ -857,6 +893,176 @@ impl Painter {
         Ok(())
     }
 
+    /// Begins a premultiplied-alpha frame rendered into a DIB and presented with
+    /// `UpdateLayeredWindow`. Used by the floating pill so rounded edges stay smooth.
+    pub fn begin_layered(
+        &mut self,
+        hwnd: HWND,
+        clear_color: D2D1_COLOR_F,
+    ) -> windows_core::Result<()> {
+        let mut rc = RECT::default();
+        // SAFETY: hwnd is a live pill window; rc is stack allocated.
+        let ok = unsafe { GetClientRect(hwnd, &mut rc).is_ok() };
+        let width = if ok {
+            (rc.right - rc.left).max(1) as u32
+        } else {
+            1
+        };
+        let height = if ok {
+            (rc.bottom - rc.top).max(1) as u32
+        } else {
+            1
+        };
+        if self
+            .layered
+            .as_ref()
+            .is_none_or(|s| s.hwnd != hwnd || s.width != width || s.height != height)
+        {
+            self.discard_resources();
+            // SAFETY: Creates an owned memory DC and 32-bit top-down DIB used only by this painter.
+            let surface = unsafe {
+                let hdc = CreateCompatibleDC(None);
+                if hdc.is_invalid() {
+                    return Err(windows_core::Error::from(
+                        windows::Win32::Foundation::E_FAIL,
+                    ));
+                }
+                let info = BITMAPINFO {
+                    bmiHeader: BITMAPINFOHEADER {
+                        biSize: size_of::<BITMAPINFOHEADER>() as u32,
+                        biWidth: width as i32,
+                        biHeight: -(height as i32),
+                        biPlanes: 1,
+                        biBitCount: 32,
+                        biCompression: BI_RGB.0,
+                        ..Default::default()
+                    },
+                    ..Default::default()
+                };
+                let mut bits = std::ptr::null_mut();
+                let bitmap =
+                    CreateDIBSection(Some(hdc), &info, DIB_RGB_COLORS, &mut bits, None, 0)?;
+                if bitmap.is_invalid() {
+                    let _ = DeleteDC(hdc);
+                    return Err(windows_core::Error::from(
+                        windows::Win32::Foundation::E_FAIL,
+                    ));
+                }
+                let old = SelectObject(hdc, bitmap.into());
+                LayeredSurface {
+                    hwnd,
+                    hdc,
+                    bitmap,
+                    old,
+                    width,
+                    height,
+                }
+            };
+            let props = D2D1_RENDER_TARGET_PROPERTIES {
+                r#type: D2D1_RENDER_TARGET_TYPE_SOFTWARE,
+                pixelFormat: D2D1_PIXEL_FORMAT {
+                    format: DXGI_FORMAT_B8G8R8A8_UNORM,
+                    alphaMode: D2D1_ALPHA_MODE_PREMULTIPLIED,
+                },
+                dpiX: self.dpi as f32,
+                dpiY: self.dpi as f32,
+                ..Default::default()
+            };
+            // SAFETY: factory and surface HDC are live; BindDC rect matches the DIB size.
+            let dc_target = unsafe {
+                let target = self.factory.CreateDCRenderTarget(&props)?;
+                let bind = RECT {
+                    left: 0,
+                    top: 0,
+                    right: width as i32,
+                    bottom: height as i32,
+                };
+                target.BindDC(surface.hdc, &bind)?;
+                target.SetTextAntialiasMode(D2D1_TEXT_ANTIALIAS_MODE_GRAYSCALE);
+                target
+            };
+            // SAFETY: dc_target is live and owned by self through the generic target.
+            let brush = unsafe {
+                dc_target.CreateSolidColorBrush(
+                    &D2D1_COLOR_F {
+                        r: 0.0,
+                        g: 0.0,
+                        b: 0.0,
+                        a: 1.0,
+                    },
+                    None,
+                )?
+            };
+            self.pixel_size = (width, height);
+            self.target = Some(dc_target.cast()?);
+            self.brush = Some(brush);
+            self.layered = Some(surface);
+            self.backend = RenderBackend::Software;
+        }
+        self.aa_mode.set(None);
+        self.clip_depth.set(0);
+        if let Some(target) = &self.target {
+            // SAFETY: target is the live DC render target; BeginDraw pairs with end_layered().
+            unsafe {
+                target.SetDpi(self.dpi as f32, self.dpi as f32);
+                target.BeginDraw();
+                target.Clear(Some(&clear_color));
+            }
+        }
+        Ok(())
+    }
+
+    /// Ends a layered frame and presents it with per-pixel alpha. `opacity_pct`
+    /// scales the whole window without disabling the smooth alpha edges.
+    pub fn end_layered(&mut self, opacity_pct: u8) {
+        debug_assert_eq!(
+            self.clip_depth.get(),
+            0,
+            "unbalanced D2D clip stack at end_layered()"
+        );
+        let Some(surface) = &self.layered else {
+            return;
+        };
+        let mut failed = false;
+        if let Some(target) = &self.target {
+            // SAFETY: Paired BeginDraw from begin_layered(); errors discard the target.
+            let res = unsafe { target.EndDraw(None, None) };
+            failed = res.is_err();
+        }
+        if failed {
+            self.discard_resources();
+            return;
+        }
+        let alpha = ((u32::from(opacity_pct.clamp(0, 100)) * 255) / 100) as u8;
+        let blend = BLENDFUNCTION {
+            BlendOp: AC_SRC_OVER as u8,
+            BlendFlags: 0,
+            SourceConstantAlpha: alpha,
+            AlphaFormat: AC_SRC_ALPHA as u8,
+        };
+        let size = SIZE {
+            cx: surface.width as i32,
+            cy: surface.height as i32,
+        };
+        let src = POINT { x: 0, y: 0 };
+        // SAFETY: surface owns a live DIB HDC matching the window size; UpdateLayeredWindow
+        // consumes the premultiplied pixels for the lifetime of this call.
+        unsafe {
+            let _ = GdiFlush();
+            let _ = UpdateLayeredWindow(
+                surface.hwnd,
+                None,
+                None,
+                Some(&size),
+                Some(surface.hdc),
+                Some(&src),
+                COLORREF(0),
+                Some(&blend),
+                ULW_ALPHA,
+            );
+        }
+    }
+
     pub fn end(&mut self) {
         debug_assert_eq!(
             self.clip_depth.get(),
@@ -873,7 +1079,7 @@ impl Painter {
     }
 
     fn active_target(&self) -> Option<&ID2D1RenderTarget> {
-        self.target.as_deref()
+        self.target.as_ref()
     }
 
     fn set_color(
