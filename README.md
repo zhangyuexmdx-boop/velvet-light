@@ -81,11 +81,10 @@ talks only to loopback endpoints already running on the machine.
 
 ## Origin
 
-Velvet Light is derived from the original [Velt](https://github.com/XingLingQAQ/Velt) project by
+Velvet Light builds on the original [Velt](https://github.com/XingLingQAQ/Velt) project by
 XingLingQAQ, which established the native Direct2D task-manager foundation. The upstream project is
 MIT licensed; this release keeps that license and narrows the product to processes, performance,
-local AI model monitoring, startup items and a single settings page. The upstream repository is
-also forked under this account as a visible reference.
+local AI model monitoring, startup items and a single settings page.
 
 ## License
 
