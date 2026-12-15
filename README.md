@@ -94,6 +94,12 @@ it immediately afterwards. Values are medians.
 | Idle private memory (6 s) | 137.1 MB | 104.3 MB | 24% lower |
 | Idle CPU, 6 s mean on 36 logical cores | 0.09% | 0.01% | 89% lower |
 
+Read together, the table is one story: the same job at a fraction of the cost. The binary is under
+a quarter of Task Manager's size (1.21 MB vs 5.23 MB), the window is up in 94 ms instead of 681 ms
+(7.2×), and while idle it holds about half the working set (82.6 MB vs 155.1 MB) with roughly a
+ninth of the CPU (0.01% vs 0.09% on 36 logical cores). Private memory is also 24% lower (104.3 MB
+vs 137.1 MB).
+
 These numbers describe the measured idle state on this machine; launch timing uses a warm file
 cache rather than a cold boot.
 
